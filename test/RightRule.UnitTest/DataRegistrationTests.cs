@@ -94,6 +94,7 @@ public class DataRegistrationTests
         var r2 = ("r2", 200);
 
         var rr = new RightRule.RightRule().CreateSession();
+
         var added1 = rr.DataService.RegisterData("r", r1);
         Assert.Equal(RegistrationStatusEnum.SUCCESS, added1.Status);
         var dsName = Assert.Single(rr.DataService.GetDataSetNames());
@@ -103,22 +104,48 @@ public class DataRegistrationTests
         Assert.Equal(2, rr.DataService.GetDataItemNames(dsName).Count);
     }
 
-
     [Fact]
-    public void AddDataToExistingData_RejectRegistration()
+    public void AddDataToExistingData_RejectRegistrationInSameDataset()
     {
         var r1 = ("r1", 100);
         var r2 = ("r1", 200);
 
         var rr = new RightRule.RightRule().CreateSession();
-        var added1 = rr.DataService.RegisterData("r", r1);
+
+        var added1 = rr.DataService.RegisterData("r1", r1);
         Assert.Equal(RegistrationStatusEnum.SUCCESS, added1.Status);
-        Assert.Single(rr.DataService.GetDataSetNames());
+        var ds1 = rr.DataService.GetRegisteredData("r1");
+        Assert.NotNull(ds1);
+        var ds1ItemsCount = ds1.DataItems.Count;
+        Assert.Equal(1, ds1ItemsCount);
 
-        var added2 = rr.DataService.RegisterData("r", r2);
+        var added2 = rr.DataService.RegisterData("r1", r2);
         Assert.Equal(RegistrationStatusEnum.SUCCESS, added2.Status);
-        var dsName = Assert.Single(rr.DataService.GetDataSetNames());
+        var ds2 = rr.DataService.GetRegisteredData("r1");
+        Assert.NotNull(ds2);
+        var ds2ItemsCount = ds2.DataItems.Count;
+        Assert.Equal(1, ds2ItemsCount);
+    }
 
-        Assert.Single(rr.DataService.GetDataItemNames(dsName));
+    [Fact]
+    public void AddDataToExistingData_AllowRepeatedRegistrationSameVarInDiffDataset()
+    {
+        var r1 = ("r1", 100);
+
+        var rr = new RightRule.RightRule().CreateSession();
+
+        var added1 = rr.DataService.RegisterData("r1", r1);
+        Assert.Equal(RegistrationStatusEnum.SUCCESS, added1.Status);
+        var ds1 = rr.DataService.GetRegisteredData("r1");
+        Assert.NotNull(ds1);
+        var ds1ItemsCount = ds1.DataItems.Count;
+        Assert.Equal(1, ds1ItemsCount);
+
+        var added2 = rr.DataService.RegisterData("r2", r1);
+        Assert.Equal(RegistrationStatusEnum.SUCCESS, added2.Status);
+        var ds2 = rr.DataService.GetRegisteredData("r2");
+        Assert.NotNull(ds2);
+        var ds2ItemsCount = ds2.DataItems.Count;
+        Assert.Equal(1, ds2ItemsCount);
     }
 }
