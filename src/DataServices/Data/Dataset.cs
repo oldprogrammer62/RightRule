@@ -13,7 +13,7 @@ public sealed class Dataset
     public Dataset(string DatasetName)
     {
         this.DatasetName = DatasetName;
-        this.DataItems = new List<DataItem>();
+        this.DataItems = [];
     }
 
     public Dataset(string DatasetName, string DataItemName, object DataItemValue)
@@ -33,25 +33,46 @@ public sealed class Dataset
         return this.DataItems.Select(x => x.Key).ToList();
     }
 
-    public void AddDataItems(Dictionary<string, object> DataItems)
+    public bool AddDataItems(Dictionary<string, object> DataItems)
     {
         foreach (var item in DataItems)
         {
-            AddDataItem(item.Key, item.Value);
+            if (!AddDataItem(item.Key, item.Value))
+                return false;
         }
+        return true;
     }
 
-    public void AddDataItems(List<ValueTuple<string, object>> DataItems)
+    public bool AddDataItems(List<ValueTuple<string, object>> DataItems)
     {
         foreach (var item in DataItems)
         {
-            AddDataItem(item.Item1, item.Item2);
+            if (!AddDataItem(item.Item1, item.Item2))
+                return false;
         }
+        return true;
     }
 
-    public void AddDataItem(string DataItemName, object DataItemValue)
+    public bool AddDataItem(string DataItemName, object DataItemValue)
     {
-        this.DataItems.Add(new DataItem(DataItemName, DataItemValue));
+        if (GetDataItem(DataItemName) == null)
+        {
+            return AddData(DataItemName, DataItemValue);
+        }
+        return false;
+    }
+
+    private bool AddData(string DataItemName, object DataItemValue)
+    {
+        try
+        {
+            this.DataItems.Add(new DataItem(DataItemName, DataItemValue));
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public object? GetDataValue(string DataItemName)

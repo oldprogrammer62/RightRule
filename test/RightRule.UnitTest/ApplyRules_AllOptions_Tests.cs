@@ -1,4 +1,6 @@
 ﻿using RightRule.Models;
+using RightRule.RuleServices.RuleModels.BaseModels;
+using RightRule.LanguageProcessor.Evaluator;
 
 namespace RightRuleTests;
 
@@ -62,7 +64,7 @@ public class ApplyRules_AllOptions_Tests
         Assert.NotNull(rule1.RegisteredRule);
         Assert.Equal(RegistrationStatusEnum.SUCCESS, rule1.Status);
 
-        var result = rr.RuleService.ApplyRule("Context");
+        RightRule.RightRuleResult<IProcessedRule>? result = rr.RuleService.ApplyRule("Context");
         Assert.NotNull(result);
 
         var defaultRule = rr.RuleService.GetDefaultRule("Context");
@@ -412,7 +414,7 @@ public class ApplyRules_AllOptions_Tests
         Assert.NotNull(defRule);
         Assert.NotNull(defRule.RegisteredRule);
 
-        var result = rr.RuleService.ApplyRules("Context", RightRule.LanguageProcessor.Evaluator.EvaluationTypeEnum.FIRST);
+        List<RightRule.RightRuleResult<IProcessedRule>>? result = rr.RuleService.ApplyRules("Context", EvaluationTypeEnum.FIRST);
         Assert.NotNull(result);
         Assert.Single(result);
 

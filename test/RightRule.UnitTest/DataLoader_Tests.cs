@@ -143,6 +143,46 @@ public class DataLoader_Tests
         Assert.Equal("Customer", rr.DataService.GetRegisteredData()[0].DatasetName);
     }
 
+    [Fact]
+    public void DataLoadFromFile_Test()
+    {
+        string filePath = @"C:\temp\Session1-data.json";
+
+        if (File.Exists(filePath))
+        {
+            var dataContent = File.ReadAllText(filePath);
+            if (!string.IsNullOrWhiteSpace(dataContent))
+            {
+                RightRuleOptions options = new RightRuleOptions()
+                {
+                    DataCheck = false,
+                    LoadDefaultOperators = true,
+                    LoadCustomOperators = true,
+                    Diagnostics = true
+                };
+                using var rr = new RightRule.RightRule(options).CreateSession();
+                Assert.NotNull(rr);
+                Assert.NotNull(rr.DataService);
+
+                var dataReg = rr.DataService.LoadData(dataContent);
+                Assert.NotNull(dataReg);
+                foreach (var dr in dataReg)
+                {
+                    Assert.Equal(RegistrationStatusEnum.SUCCESS, dr.Status);
+                }
+
+                var regData = rr.DataService.GetRegisteredData();
+                Assert.NotNull(regData);
+                Assert.Equal(dataReg.Count, regData.Count);
+                foreach (var rd in regData)
+                {
+                    Assert.NotNull(rd.DatasetName);
+                    Assert.NotNull(rd.DataItems);
+                }
+            }
+        }
+    }
+
     private static string SingleDatasetJsonData()
     {
         StringBuilder sb = new StringBuilder();

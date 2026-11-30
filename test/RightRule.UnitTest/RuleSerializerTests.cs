@@ -1,4 +1,5 @@
 ﻿using RightRule;
+using RightRule.Models;
 using RightRule.RuleServices.RuleModels;
 
 namespace RightRuleTests;
@@ -110,5 +111,60 @@ public class RuleSerializerTests
 
         var loadedRules = rr.RuleService.LoadRules(serializedRules);
         Assert.NotNull(loadedRules);
+    }
+
+    [Fact]
+    public void SerializeRules_WritesSerializedRulesToFile()
+    {
+        RightRuleOptions options = new RightRuleOptions()
+        {
+            DataCheck = false,
+            LoadCustomOperators = true,
+            LoadDefaultOperators = true,
+            Diagnostics = true
+        };
+
+        using var rr = new RightRule.RightRule(options).CreateSession();
+
+        var filePath = Path.Combine(Path.GetTempPath(), "RuleSample.json");
+        if (File.Exists(filePath))
+        {
+            File.Delete(filePath);
+        }
+
+        try
+        {
+            DefinedRule rule = rr.RuleService.BuildRule()
+                .Number(1)
+                .Name("Name1")
+                .Context("Context1")
+                .Statement("a = b")
+                .Decision("Decision")
+                .DecisionData("{}")
+                .OptionalData("{}")
+                .Build();
+            var registrationResult = rr.RuleService.RegisterRule(rule);
+            Assert.NotNull(registrationResult);
+
+            DefinedRule rule2 = rr.RuleService.BuildRule()
+                .Number(2)
+                .Name("Name2")
+                .Context("Context1")
+                .Statement("a = b")
+                .Decision("Decision")
+                .DecisionData("{}")
+                .OptionalData("{}")
+                .Build();
+            var registrationResult2 = rr.RuleService.RegisterRule(rule2);
+            Assert.NotNull(registrationResult2);
+
+            File.WriteAllText(filePath, rr.RuleService.SerializeRules());
+
+            var fileContents = File.ReadAllText(filePath);
+            Assert.Contains("\"Number\":1", fileContents);
+        }
+        finally
+        {
+        }
     }
 }

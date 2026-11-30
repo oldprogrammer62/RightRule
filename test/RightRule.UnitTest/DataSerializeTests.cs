@@ -1,4 +1,5 @@
 ﻿using RightRule.Models;
+using RightRule.RuleServices.RuleModels;
 
 namespace RightRuleTests;
 
@@ -74,5 +75,48 @@ public class DataSerializationTests
         Assert.Contains("\"DatasetName\":\"Order\"", serializedData);
         Assert.Contains("\"Key\":\"orderValue\"", serializedData);
         Assert.Contains("\"Value\":123.99", serializedData);
+    }
+
+
+    [Fact]
+    public void SerializeData_WritesSerializedDataToFile()
+    {
+        RightRuleOptions options = new RightRuleOptions()
+        {
+            DataCheck = false,
+            LoadCustomOperators = true,
+            LoadDefaultOperators = true,
+            Diagnostics = true
+        };
+
+        using var rr = new RightRule.RightRule(options).CreateSession();
+
+        var filePath = Path.Combine(Path.GetTempPath(), "DataSample.json");
+        if (File.Exists(filePath))
+        {
+            File.Delete(filePath);
+        }
+
+        try
+        {
+            Dictionary<string, object> Person = new Dictionary<string, object>()
+            {
+                { "FirstName", "John" },
+                { "Surname", "Smith" },
+                { "Age", 30 },
+            };
+            var data = rr.DataService.RegisterData("Person", Person);
+            var data1 = rr.DataService.RegisterData("a", 100);
+            var data2 = rr.DataService.RegisterData("b", 200);
+            var data3 = rr.DataService.RegisterData("c", 300);
+            var data4 = rr.DataService.RegisterData("d", 400);
+
+            File.WriteAllText(filePath, rr.DataService.SerializeData());
+
+            var fileContents = File.ReadAllText(filePath);
+        }
+        finally
+        {
+        }
     }
 }

@@ -36,7 +36,7 @@ internal sealed partial class DataService : IDataService
         {
             if (_logger.IsEnabled(LogLevel.Information))
             {
-                _logger.LogInformation(message: "Data Registration Success for Datset: {datasetName}", DatasetName);
+                _logger.LogInformation(message: "Data Registration Success for Dataset: {DatasetName}", DatasetName);
             }
         }
         return dataRegistrationResult;
@@ -75,7 +75,14 @@ internal sealed partial class DataService : IDataService
         {
             dataset = CreateDataSet(DatasetName);
         }
-        dataset.AddDataItems(DataItems);
+        
+        if (!dataset.AddDataItems(DataItems))
+        {
+            if (_logger.IsEnabled(LogLevel.Error))
+            {
+                _logger.LogError("Dictionary Data. Data Registration Error {DatasetName}", DatasetName);
+            }
+        }
 
         if (_logger.IsEnabled(LogLevel.Debug))
         {

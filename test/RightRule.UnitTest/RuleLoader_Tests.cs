@@ -114,6 +114,46 @@ public class RuleLoader_Tests
         Assert.Single(rules);
     }
 
+
+    [Fact]
+    public void RuleLoadFromFile_Test()
+    {
+        string filePath = @"C:\temp\Session1-rules.json";
+
+        if (File.Exists(filePath))
+        {
+            var dataContent = File.ReadAllText(filePath);
+            if (!string.IsNullOrWhiteSpace(dataContent))
+            {
+                RightRuleOptions options = new RightRuleOptions()
+                {
+                    DataCheck = false,
+                    LoadDefaultOperators = true,
+                    LoadCustomOperators = true,
+                    Diagnostics = true
+                };
+                using var rr = new RightRule.RightRule(options).CreateSession();
+                Assert.NotNull(rr);
+                Assert.NotNull(rr.RuleService);
+
+                var ruleReg = rr.RuleService.LoadRules(dataContent);
+                Assert.NotNull(ruleReg);
+                foreach (var rd in ruleReg)
+                {
+                    Assert.Equal(RegistrationStatusEnum.SUCCESS, rd.Status);
+                }
+
+                var regRules = rr.RuleService.GetRegisteredRules();
+                Assert.NotNull(regRules);
+                Assert.Equal(ruleReg.Count, regRules.Count);
+                foreach (var rd in regRules)
+                {
+                    Assert.NotNull(rd.Context);
+                }
+            }
+        }
+    }
+
     private static string JsonString()
     {
         StringBuilder json = new StringBuilder();
