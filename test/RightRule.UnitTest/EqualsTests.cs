@@ -1,5 +1,8 @@
 ﻿using RightRule;
 using RightRule.Models;
+using RightRule.RightRuleSession;
+using RightRule.ServiceRegister;
+using Microsoft.Extensions.DependencyInjection;
 using RightRule.RuleServices.RuleModels;
 
 namespace RightRuleTests;
@@ -66,7 +69,10 @@ public class EqualsTests
             Decision = "EQUALS",
         };
 
-        var rr = new RightRule.RightRule().CreateSession();
+        var services = new ServiceCollection();
+        services.AddRightRule().UseCompactGrammar();
+        using var provider = services.BuildServiceProvider();
+        using var rr = provider.GetRequiredService<IRightRuleSession>();
         var newRule = rr.RuleService.RegisterRule(rule);
         rr.DataService.RegisterData("Test", _Data);
 

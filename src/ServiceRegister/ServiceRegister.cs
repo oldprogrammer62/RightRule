@@ -47,8 +47,13 @@ internal sealed class ServiceRegister
 
         services.AddScoped<IRightRuleService, RightRuleService.RightRuleService>();
 
-        services.AddScoped<ITokenizerFactory, TokenizerFactory>();
-        services.AddScoped<ITokenizer, Tokenizer>();
+        // Expects statement elements to be separated by spaces, e.g. "a = b"
+        // services.AddScoped<ITokenizerFactory, TokenizerFactory>();
+        // services.AddScoped<ITokenizer, Tokenizer>();
+
+        // Expects statement elements can be adjacent, e.g. "a=b"
+        services.AddScoped<ITokenizerFactory, CompactGrammarTokenizerFactory>();
+        services.AddScoped<ITokenizer, CompactGrammarTokenizer>();
 
         services.AddScoped<IParserFactory, ParserFactory>();
         services.AddScoped<IParser, Parser>();

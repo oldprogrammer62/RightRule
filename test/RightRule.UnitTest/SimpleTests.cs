@@ -1,5 +1,8 @@
 ﻿using RightRule;
 using RightRule.Models;
+using RightRule.RightRuleSession;
+using RightRule.ServiceRegister;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace RightRuleTests;
 

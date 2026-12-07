@@ -10,7 +10,17 @@
 
 <condition>       ::= <left_operand> <operator> <right_operand>
 
-<operator>        ::= "contains", "equals", "notequals"
+<operator>        ::= <text_operator> | <symbol_operator>
+
+<text_operator>   ::= <space> <registered_text_operator> <space>
+<registered_text_operator> ::= a registered operator alias made up of
+                               letters, digits, or underscore characters
+
+<symbol_operator> ::= <registered_symbol_operator>
+<registered_symbol_operator> ::= the longest registered operator alias made up
+                                 of symbols or punctuation characters
+
+<space>           ::= " "+
 
 <left_operand>    ::= <data_reference> | <variable> | <value>
 <right_operand>   ::= <data_reference> | <variable> | <value>
@@ -30,3 +40,6 @@
 
 <array>           ::= "[" (<number> ("," <number>)* | <string_literal> ("," <string_literal>)*) "]"
 <string_literal>  ::= single-quoted or double-quoted string
+
+Text operators require spaces on both sides.
+Symbol operators may be adjacent to operands or surrounded by spaces.
