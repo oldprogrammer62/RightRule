@@ -15,6 +15,8 @@ The grammar expects textual operators to be surrounded by spaces and symbolic op
 
 Update the grammar.txt file to represent the modification to the grammar rules.
 
+Confirm the Syntax Checker works as expected with the new grammar rules.
+
 ## TESTS
 Write new tests in XUnit that prove the new grammar processing classes work against the existing grammar and against the revised grammar that does not rely on elements of a statement to be space delimited
 

@@ -22,6 +22,26 @@ public class SyntaxCheckTests
     }
 
     [Fact]
+    public async Task ValidStatement_TextualOperator()
+    {
+        var rr = new RightRule.RightRule().CreateSession();
+        CheckStatementResult? result = await rr.StatementSyntaxCheckAsync("Data.name equals \"John\" and Data.numberoforders equals 10");
+
+        Assert.True(result.IsValid);
+        Assert.DoesNotContain(result.Diagnostics, d => d.Severity == DiagnosticSeverityEnum.ERROR);
+    }
+
+    [Fact]
+    public async Task ValidStatement_SymbolicOperator()
+    {
+        var rr = new RightRule.RightRule().CreateSession();
+        CheckStatementResult? result = await rr.StatementSyntaxCheckAsync("Data.name=\"John\" and Data.numberoforders=10");
+
+        Assert.True(result.IsValid);
+        Assert.DoesNotContain(result.Diagnostics, d => d.Severity == DiagnosticSeverityEnum.ERROR);
+    }
+
+    [Fact]
     public async Task ValidStatement_ReturnsValid()
     {
         var rr = new RightRule.RightRule().CreateSession();
