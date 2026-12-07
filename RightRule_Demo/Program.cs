@@ -36,11 +36,15 @@ namespace RightRule_Demo
             {
                 return EvaluationTypeEnum.FIRST;
             }
-            if (choice.Equals("a", StringComparison.CurrentCultureIgnoreCase))
+            if (choice.Equals("n", StringComparison.CurrentCultureIgnoreCase))
             {
                 return EvaluationTypeEnum.ANY;
             }
-            return EvaluationTypeEnum.ANY;
+            if (choice.Equals("a", StringComparison.CurrentCultureIgnoreCase))
+            {
+                return EvaluationTypeEnum.ALL;
+            }
+            return EvaluationTypeEnum.FIRST;
         }
 
         private static decimal GetHighValue()
