@@ -29,12 +29,12 @@ internal sealed class StatementSyntaxChecker : IStatementSyntaxChecker
         _options = options;
     }
 
-    public Task<CheckStatementResult> CheckAsync(string Statement)
+    public Task<SyntaxCheckResult> CheckAsync(string Statement)
     {
         _parser = BuildParser(Statement);
         _tokenizer = BuildTokenizer(Statement);
 
-        return Task.Run<CheckStatementResult>(() =>
+        return Task.Run<SyntaxCheckResult>(() =>
         {
             var diagnostics = new List<Diagnostic>();
 
@@ -49,7 +49,7 @@ internal sealed class StatementSyntaxChecker : IStatementSyntaxChecker
                     Snippet = string.Empty,
                     Suggestion = "Provide a rule statement to validate."
                 });
-                return new CheckStatementResult(diagnostics);
+                return new SyntaxCheckResult(diagnostics);
             }
 
             // Obtain operator names (fall back to empty set)
@@ -138,7 +138,7 @@ internal sealed class StatementSyntaxChecker : IStatementSyntaxChecker
                 // Tokenizer-level errors (unterminated string/variable, unexpected char)
                 var diag = CreateDiagnosticFromException(ex, "TKN", Statement);
                 diagnostics.Add(diag);
-                return new CheckStatementResult(diagnostics);
+                return new SyntaxCheckResult(diagnostics);
             }
 
             // Run full parser to capture grammar errors
@@ -147,8 +147,8 @@ internal sealed class StatementSyntaxChecker : IStatementSyntaxChecker
                 _ = _parser.Parse();
 
                 // if no diagnostics were collected above, statement is valid
-                if (diagnostics.Count == 0) return CheckStatementResult.SuccessResult();
-                return new CheckStatementResult(diagnostics);
+                if (diagnostics.Count == 0) return SyntaxCheckResult.SuccessResult();
+                return new SyntaxCheckResult(diagnostics);
             }
             catch (Exception ex)
             {
@@ -197,7 +197,7 @@ internal sealed class StatementSyntaxChecker : IStatementSyntaxChecker
                     });
                 }
 
-                return new CheckStatementResult(diagnostics);
+                return new SyntaxCheckResult(diagnostics);
             }
         });
     }

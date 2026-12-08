@@ -7,6 +7,46 @@ namespace RightRuleTests;
 public class RuleRegistrationTests
 {
     [Fact]
+    public void RegisterRule_ComplexStatement1()
+    {
+        var rr = new RightRule.RightRule().CreateSession();
+
+        DefinedRule rule1 = rr.RuleService.BuildRule()
+            .Number(1)
+            .Name("Name1")
+            .Context("Context1")
+            .Statement("a = b and c=d and e equals f")
+            .Decision("Decision")
+            .Build();
+
+        var result1 = rr.RuleService.RegisterRule(rule1);
+
+        Assert.NotNull(result1);
+
+        Assert.Equal(RegistrationStatusEnum.SUCCESS, result1.Status);
+    }
+
+    [Fact]
+    public void RegisterRule_ComplexStatement2()
+    {
+        var rr = new RightRule.RightRule().CreateSession();
+
+        DefinedRule rule1 = rr.RuleService.BuildRule()
+            .Number(1)
+            .Name("Name1")
+            .Context("Context1")
+            .Statement("a = b or (c=d and e=f)")
+            .Decision("Decision")
+            .Build();
+
+        var result1 = rr.RuleService.RegisterRule(rule1);
+
+        Assert.NotNull(result1);
+
+        Assert.Equal(RegistrationStatusEnum.SUCCESS, result1.Status);
+    }
+
+    [Fact]
     public void RegisterRule_Diff()
     {
         var rr = new RightRule.RightRule().CreateSession();

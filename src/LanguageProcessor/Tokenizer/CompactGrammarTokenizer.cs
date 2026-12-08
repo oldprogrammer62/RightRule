@@ -20,37 +20,40 @@ internal sealed class CompactGrammarTokenizer : ITokenizer
 
     internal static string SeparateOperators(string statement, IOperatorService operators)
     {
-        var names = operators.OperatorAliases.Keys
+        var symbolicOperators = operators.OperatorAliases.Keys
             .Where(IsSymbolicOperator)
             .OrderByDescending(x => x.Length).ToArray();
-        var output = new StringBuilder();
+        var outputStatement = new StringBuilder();
         char quote = '\0';
         for (var i = 0; i < statement.Length;)
         {
             var c = statement[i];
             if (quote != '\0')
             {
-                output.Append(c);
-                if (c == '\\' && i + 1 < statement.Length) output.Append(statement[++i]);
+                outputStatement.Append(c);
+                if (c == '\\' && i + 1 < statement.Length) outputStatement.Append(statement[++i]);
                 else if (c == quote) quote = '\0';
                 i++;
                 continue;
             }
-            if (c is '\'' or '"') { quote = c; output.Append(c); i++; continue; }
-            var match = names.FirstOrDefault(n => i + n.Length <= statement.Length &&
+            if (c is '\'' or '"') { quote = c; outputStatement.Append(c); i++; continue; }
+
+            // Look ahead function for symbolic operator
+            var match = symbolicOperators.FirstOrDefault(n => i + n.Length <= statement.Length &&
                 string.Compare(statement, i, n, 0, n.Length, StringComparison.Ordinal) == 0);
+
             if (match != null)
             {
-                if (output.Length > 0 && !char.IsWhiteSpace(output[^1])) output.Append(' ');
-                output.Append(match);
+                if (outputStatement.Length > 0 && !char.IsWhiteSpace(outputStatement[^1])) outputStatement.Append(' ');
+                outputStatement.Append(match);
                 i += match.Length;
-                if (i < statement.Length && !char.IsWhiteSpace(statement[i])) output.Append(' ');
+                if (i < statement.Length && !char.IsWhiteSpace(statement[i])) outputStatement.Append(' ');
                 continue;
             }
-            output.Append(c);
+            outputStatement.Append(c);
             i++;
         }
-        return output.ToString();
+        return outputStatement.ToString();
     }
 
     private static bool IsSymbolicOperator(string alias) =>

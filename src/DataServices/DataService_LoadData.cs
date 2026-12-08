@@ -23,6 +23,6 @@ internal sealed partial class DataService : IDataService
 
     private bool ValidateData(List<Dataset> datasets)
     {
-        return _dataValidatorService.ValidateData(this, datasets);
+        return _dataValidatorService.ValidateDatasets(datasets);
     }
 }

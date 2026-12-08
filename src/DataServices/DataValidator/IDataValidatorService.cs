@@ -1,9 +1,11 @@
 ﻿using RightRule.DataServices.Data;
+using RightRule.RuleServices.RuleModels;
 
 namespace RightRule.DataServices.DataValidator;
 
 internal interface IDataValidatorService
 {
-    bool IsDataIdentifier(IDataService dataService, string DataIdentifier);
-    bool ValidateData(IDataService dataService, List<Dataset> datasets);
+    DataCheckResult IsDataValid(IDataService DataService, ParsedRule Rule);
+    bool IsDataValid(IDataService DataService, string DataIdentifier);
+    bool ValidateDatasets(List<Dataset> Datasets);
 }

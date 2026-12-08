@@ -281,7 +281,7 @@ internal sealed class Tokenizer : ITokenizer
 
     private bool IsValidData(string DatasetName)
     {
-        return _dataValidator.IsDataIdentifier(_dataService, DatasetName);
+        return _dataValidator.IsDataValid(_dataService, DatasetName);
     }
 
     private void SkipWhitespace()

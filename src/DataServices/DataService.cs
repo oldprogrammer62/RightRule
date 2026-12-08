@@ -44,6 +44,6 @@ internal sealed partial class DataService : IDataService
 
     internal bool IsValidDataIdentifier(string DataIdentifier)
     {
-        return _dataValidatorService.IsDataIdentifier(this, DataIdentifier);
+        return _dataValidatorService.IsDataValid(this, DataIdentifier);
     }
 }

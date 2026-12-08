@@ -25,7 +25,7 @@ public class SyntaxCheckTests
     public async Task ValidStatement_TextualOperator()
     {
         var rr = new RightRule.RightRule().CreateSession();
-        CheckStatementResult? result = await rr.StatementSyntaxCheckAsync("Data.name equals \"John\" and Data.numberoforders equals 10");
+        SyntaxCheckResult? result = await rr.SyntaxCheckAsync("Data.name equals \"John\" and Data.numberoforders equals 10");
 
         Assert.True(result.IsValid);
         Assert.DoesNotContain(result.Diagnostics, d => d.Severity == DiagnosticSeverityEnum.ERROR);
@@ -35,7 +35,7 @@ public class SyntaxCheckTests
     public async Task ValidStatement_SymbolicOperator()
     {
         var rr = new RightRule.RightRule().CreateSession();
-        CheckStatementResult? result = await rr.StatementSyntaxCheckAsync("Data.name=\"John\" and Data.numberoforders=10");
+        SyntaxCheckResult? result = await rr.SyntaxCheckAsync("Data.name=\"John\" and Data.numberoforders=10");
 
         Assert.True(result.IsValid);
         Assert.DoesNotContain(result.Diagnostics, d => d.Severity == DiagnosticSeverityEnum.ERROR);
@@ -45,7 +45,7 @@ public class SyntaxCheckTests
     public async Task ValidStatement_ReturnsValid()
     {
         var rr = new RightRule.RightRule().CreateSession();
-        CheckStatementResult? result = await rr.StatementSyntaxCheckAsync("Data.name equals \"John\" and Data.numberoforders equals 10");
+        SyntaxCheckResult? result = await rr.SyntaxCheckAsync("Data.name equals \"John\" and Data.numberoforders equals 10");
 
         Assert.True(result.IsValid);
         Assert.DoesNotContain(result.Diagnostics, d => d.Severity == DiagnosticSeverityEnum.ERROR);
@@ -55,7 +55,7 @@ public class SyntaxCheckTests
     public async Task ValidStatement_WithArray()
     {
         var rr = new RightRule.RightRule().CreateSession();
-        CheckStatementResult? result = await rr.StatementSyntaxCheckAsync("number in [1,2,3,4,5]");
+        SyntaxCheckResult? result = await rr.SyntaxCheckAsync("number in [1,2,3,4,5]");
 
         Assert.True(result.IsValid);
         Assert.DoesNotContain(result.Diagnostics, d => d.Severity == DiagnosticSeverityEnum.ERROR);
@@ -65,7 +65,7 @@ public class SyntaxCheckTests
     public async Task ValidStatement_WithArrayInvalid()
     {
         var rr = new RightRule.RightRule().CreateSession();
-        CheckStatementResult? result = await rr.StatementSyntaxCheckAsync("number in [1,2,3,4,5");
+        SyntaxCheckResult? result = await rr.SyntaxCheckAsync("number in [1,2,3,4,5");
 
         Assert.False(result.IsValid);
         Assert.Contains(result.Diagnostics, d => d.Severity == DiagnosticSeverityEnum.ERROR);
@@ -76,7 +76,7 @@ public class SyntaxCheckTests
     {
         var rr = new RightRule.RightRule().CreateSession();
         var stmt = "Data.name equals \"John";
-        var result = await rr.StatementSyntaxCheckAsync(stmt);
+        var result = await rr.SyntaxCheckAsync(stmt);
 
         Assert.False(result.IsValid);
         var diag = result.Diagnostics.FirstOrDefault();
@@ -93,7 +93,7 @@ public class SyntaxCheckTests
     {
         var rr = new RightRule.RightRule().CreateSession();
         var stmt = "(Test.numberoforders equals 10";
-        var result = await rr.StatementSyntaxCheckAsync(stmt);
+        var result = await rr.SyntaxCheckAsync(stmt);
 
         Assert.False(result.IsValid);
         var diag = result.Diagnostics.FirstOrDefault(d => d.Code == "PAR_UNMATCHED_LPAREN");
@@ -109,7 +109,7 @@ public class SyntaxCheckTests
     {
         var rr = new RightRule.RightRule().CreateSession();
         var stmt = "Test.name equals #invalid";
-        var result = await rr.StatementSyntaxCheckAsync(stmt);
+        var result = await rr.SyntaxCheckAsync(stmt);
 
         Assert.False(result.IsValid);
         var diag = result.Diagnostics.FirstOrDefault();

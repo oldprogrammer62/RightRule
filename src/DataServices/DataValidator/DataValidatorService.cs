@@ -1,24 +1,26 @@
 ﻿using RightRule.DataServices.Data;
+using RightRule.LanguageProcessor.Parser;
+using RightRule.RuleServices.RuleModels;
 
 namespace RightRule.DataServices.DataValidator;
 
 internal sealed class DataValidatorService : IDataValidatorService
 {
-    public bool ValidateData(IDataService DataService, List<Dataset> datasets)
+    public bool ValidateDatasets(List<Dataset> Datasets)
     {
-        if (datasets == null)
+        if (Datasets == null)
         {
             return false;
         }
-        if (datasets.Count == 0)
+        if (Datasets.Count == 0)
         {
             return true;
         }
 
         bool valid = true;
-        foreach (var ds in datasets)
+        foreach (var ds in Datasets)
         {
-            if (!ValidateData(DataService, ds))
+            if (!ValidateDataset(ds))
             {
                 valid = false;
                 break;
@@ -27,13 +29,14 @@ internal sealed class DataValidatorService : IDataValidatorService
         return valid;
     }
 
-    public bool ValidateData(IDataService DataService, Dataset dataset)
+    public bool ValidateDataset(Dataset Dataset)
     {
-        if (dataset == null)
+        if (Dataset == null)
         {
             return false;
         }
-        foreach (var dataItem in dataset.DataItems)
+
+        foreach (var dataItem in Dataset.DataItems)
         {
             if (dataItem == null)
             {
@@ -51,13 +54,92 @@ internal sealed class DataValidatorService : IDataValidatorService
         return true;
     }
 
-    public bool IsDataIdentifier(IDataService DataService, string DataIdentifier)
+    public DataCheckResult IsDataValid(IDataService DataService, ParsedRule Rule)
+    {
+        if (Rule == null)
+        {
+            return new DataCheckResult(false, "Rule is null");
+        }
+        if (Rule.Node == null)
+        {
+            return new DataCheckResult(false, "Rule Node is null");
+        }
+        return IsNodeValid(DataService, Rule.Node);
+    }
+
+    private DataCheckResult IsNodeValid(IDataService DataService, Node Node)
+    {
+        if (Node is ConditionNode conditionNode)
+        {
+            // Validate the left and right operands
+            var left = IsOperandValid(DataService, conditionNode.Left);
+            if (!left)
+            {
+                return new DataCheckResult(false, $"Invalid Operand: {conditionNode.Left.Raw}");
+            }
+            var right = IsOperandValid(DataService, conditionNode.Right);
+            if (!right)
+            {
+                return new DataCheckResult(false, $"Invalid Operand: {conditionNode.Right.Raw}");
+            }
+            return new DataCheckResult(true, string.Empty);
+        }
+        else if (Node is BinaryNode binaryNode)
+        {
+            // Validate the left and right nodes
+            var left = IsNodeValid(DataService, binaryNode.Left);
+            if (!left.IsValid)
+            {
+                return left;
+            }
+            var right = IsNodeValid(DataService, binaryNode.Right);
+            if (!right.IsValid)
+            {
+                return right;
+            }
+            return new DataCheckResult(true, string.Empty);
+        }
+        else if (Node is NotNode notNode)
+        {
+            // Validate the inner node
+            return IsNodeValid(DataService, notNode.Inner);
+        }
+        else
+        {
+            // Unknown node type
+            return new DataCheckResult(false, "Unknown node type");
+        }
+    }
+
+    private bool IsOperandValid(IDataService DataService, Operand Operand)
+    {
+        if (Operand.Kind == OperandKindEnum.IDENTIFIER)
+        {
+            return IsDataValid(DataService, Operand.Raw);
+        }
+        if (Operand.Kind == OperandKindEnum.VARIABLE)
+        {
+            return IsDataValid(DataService, Operand.Raw);
+        }
+        // For other operand kinds (STRING, NUMBER, BOOLEAN), we assume they are valid
+        return true;
+    }
+
+    public bool IsDataValid(IDataService DataService, string DataIdentifier)
     {
         if (DataIdentifier.Contains('.')) // dotted
         {
-            return DataDotted(DataService, DataIdentifier);
+            if (DataDotted(DataService, DataIdentifier))
+            {
+                return true;
+            }
+            return false;
         }
-        return DataNotDotted(DataService, DataIdentifier);
+        if (DataNotDotted(DataService, DataIdentifier))
+        {
+            return true;
+        }
+        return false;
     }
 
     private bool DataNotDotted(IDataService DataService, string DataIdentifier)
@@ -98,11 +180,6 @@ internal sealed class DataValidatorService : IDataValidatorService
             return false;
         }
         return dataItemNames.Contains(DataItemName);
-    }
-
-    private Dataset? ValidDataset(IDataService DataService, string DatasetName)
-    {
-        return GetDataSet(DataService, DatasetName);
     }
 
     private static Dataset? GetDataSet(IDataService DataService, string DatasetName)

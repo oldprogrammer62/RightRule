@@ -1,4 +1,6 @@
-﻿using RightRule.LanguageProcessor.Evaluator;
+﻿using RightRule.DataServices;
+using RightRule.DataServices.DataValidator;
+using RightRule.LanguageProcessor.Evaluator;
 using RightRule.LanguageProcessor.SyntaxChecker;
 using RightRule.Models;
 using RightRule.OperatorServices;
@@ -19,7 +21,7 @@ public class RightRuleServiceTests
     public async Task SyntaxCheckAsync_ForwardsStatementAndReturnsCheckerTask()
     {
         const string statement = "account.isActive == true";
-        var expectedResult = CheckStatementResult.FailureResult();
+        var expectedResult = SyntaxCheckResult.FailureResult();
         var expectedTask = Task.FromResult(expectedResult);
         var checker = new StatementSyntaxCheckerStub(expectedTask);
         using var service = CreateService(checker);
@@ -36,7 +38,9 @@ public class RightRuleServiceTests
         IStatementSyntaxChecker statementSyntaxChecker)
     {
         return new RightRuleService(
-            statementSyntaxChecker);
+            CreateProxy<IDataService>(),
+            statementSyntaxChecker,
+            CreateProxy<IDataValidatorService>());
     }
 
     private static T CreateProxy<T>() where T : class
@@ -49,12 +53,12 @@ public class RightRuleServiceTests
         protected override object? Invoke(MethodInfo? targetMethod, object?[]? args) => null;
     }
 
-    private sealed class StatementSyntaxCheckerStub(Task<CheckStatementResult> result)
+    private sealed class StatementSyntaxCheckerStub(Task<SyntaxCheckResult> result)
         : IStatementSyntaxChecker
     {
         public string? ReceivedStatement { get; private set; }
 
-        public Task<CheckStatementResult> CheckAsync(string Statement)
+        public Task<SyntaxCheckResult> CheckAsync(string Statement)
         {
             ReceivedStatement = Statement;
             return result;

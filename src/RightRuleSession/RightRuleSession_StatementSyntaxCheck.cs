@@ -10,13 +10,13 @@ public sealed partial class RightRuleSession : IRightRuleSession
     /// <param name="Statement">The rule statement to check.</param>
     /// <returns>The result of the syntax check.</returns>
     /// <exception cref="ArgumentException"></exception>
-    public CheckStatementResult StatementSyntaxCheck(string Statement)
+    public SyntaxCheckResult SyntaxCheck(string Statement)
     {
         if (string.IsNullOrWhiteSpace(Statement))
         {
-            return CheckStatementResult.FailureResult();
+            return SyntaxCheckResult.FailureResult();
         }
-        return StatementSyntaxCheckAsync(Statement).GetAwaiter().GetResult();
+        return SyntaxCheckAsync(Statement).GetAwaiter().GetResult();
     }
 
     /// <summary>
@@ -25,11 +25,11 @@ public sealed partial class RightRuleSession : IRightRuleSession
     /// <param name="Statement">The rule statement to check.</param>
     /// <returns>The result of the syntax check.</returns>
     /// <exception cref="ArgumentException"></exception>
-    public async Task<CheckStatementResult> StatementSyntaxCheckAsync(string Statement)
+    public async Task<SyntaxCheckResult> SyntaxCheckAsync(string Statement)
     {
         if (string.IsNullOrWhiteSpace(Statement))
         {
-            return CheckStatementResult.FailureResult();
+            return SyntaxCheckResult.FailureResult();
         }
         return await _rightRuleService.SyntaxCheckAsync(Statement).ConfigureAwait(false);
     }

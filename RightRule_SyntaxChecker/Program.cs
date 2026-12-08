@@ -31,7 +31,7 @@ internal class Program
     private async static Task DoCheckProcessAsync(IRightRuleSession rightRule)
     {
         var statement = DataManager.StatementManager.GetRuleStatement();
-        var result = await rightRule.StatementSyntaxCheckAsync(statement).ConfigureAwait(false);
+        var result = await rightRule.SyntaxCheckAsync(statement).ConfigureAwait(false);
 
         if (result == null)
         {
@@ -68,7 +68,7 @@ internal class Program
         await DoCheckProcessAsync(rightRule).ConfigureAwait(false); // Restart the process
     }
 
-    private static void ShowResult(string statement, CheckStatementResult result, List<ParsedRule> parsedRules)
+    private static void ShowResult(string statement, SyntaxCheckResult result, List<ParsedRule> parsedRules)
     {
         Console.WriteLine("The statement is valid.");
         Console.WriteLine();
@@ -82,7 +82,7 @@ internal class Program
         }
     }
 
-    private static void ShowInvalidResult(CheckStatementResult result)
+    private static void ShowInvalidResult(SyntaxCheckResult result)
     {
         Console.WriteLine();
         Console.WriteLine("The statement is invalid.");
