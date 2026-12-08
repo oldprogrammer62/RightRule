@@ -23,7 +23,12 @@ internal sealed class Parser : IParser
     public Node Parse()
     {
         _current = _tokenizer.NextToken();
-        return ParseOr();
+        var node = ParseOr();
+
+        if (_current?.Type != TokenTypeEnum.END)
+            throw new Exception($"Unexpected token '{_current?.Value}' at pos {_current?.Position}");
+
+        return node;
     }
 
     private void Eat(TokenTypeEnum TokenType)
