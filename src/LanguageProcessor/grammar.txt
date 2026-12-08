@@ -43,3 +43,5 @@
 
 Text operators require spaces on both sides.
 Symbol operators may be adjacent to operands or surrounded by spaces.
+The logical keywords "and" and "or" require whitespace on both sides. The
+keyword "not" requires whitespace or a parenthesis boundary on each side.

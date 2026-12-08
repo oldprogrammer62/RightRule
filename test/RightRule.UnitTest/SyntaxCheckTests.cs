@@ -1,5 +1,6 @@
 using RightRule;
 using RightRule.LanguageProcessor.SyntaxChecker;
+using RightRule.Models;
 using RightRule.RuleServices.RuleModels;
 
 namespace RightRuleTests;
@@ -144,4 +145,203 @@ public class SyntaxCheckTests
         
         Assert.NotNull(regRule);
     }
+
+    [Fact]
+    public void Invalid_AND()
+    {
+        // Arrange
+        var statement = "TestDataset.A = 1and TestDataset.B = 2";
+        var rightRule = new RightRule.RightRule().CreateSession();
+
+        // Rule
+        DefinedRule rule = new()
+        {
+            Number = 1,
+            Name = "Rule 1",
+            Statement = statement,
+            Context = "Context",
+            Decision = "EQUALS",
+        };
+
+        var ruleReg = rightRule.RuleService.RegisterRule(rule);
+        Assert.NotNull(ruleReg);
+        Assert.Equal(RegistrationStatusEnum.ERROR, ruleReg.Status);
+    }
+
+    [Fact]
+    public void Invalid_OR()
+    {
+        // Arrange
+        var statement = "TestDataset.A = 1or TestDataset.B = 2";
+        var rightRule = new RightRule.RightRule().CreateSession();
+
+        // Rule
+        DefinedRule rule = new()
+        {
+            Number = 1,
+            Name = "Rule 1",
+            Statement = statement,
+            Context = "Context",
+            Decision = "EQUALS",
+        };
+
+        var ruleReg = rightRule.RuleService.RegisterRule(rule);
+        Assert.NotNull(ruleReg);
+        Assert.Equal(RegistrationStatusEnum.ERROR, ruleReg.Status);
+    }
+
+    [Fact]
+    public void Invalid_ANDOR()
+    {
+        // Arrange
+        var statement = "TestDataset.A = 1 and TestDataset.B = 2or (100=100)";
+        var rightRule = new RightRule.RightRule().CreateSession();
+
+        // Rule
+        DefinedRule rule = new()
+        {
+            Number = 1,
+            Name = "Rule 1",
+            Statement = statement,
+            Context = "Context",
+            Decision = "EQUALS",
+        };
+
+        var ruleReg = rightRule.RuleService.RegisterRule(rule);
+        Assert.NotNull(ruleReg);
+        Assert.Equal(RegistrationStatusEnum.ERROR, ruleReg.Status);
+    }
+
+    [Fact]
+    public void Valid_NOT_Space()
+    {
+        // Arrange
+        var statement = "not 100=99";
+        var rightRule = new RightRule.RightRule().CreateSession();
+
+        // Rule
+        DefinedRule rule = new()
+        {
+            Number = 1,
+            Name = "Rule 1",
+            Statement = statement,
+            Context = "Context",
+            Decision = "EQUALS",
+        };
+
+        var ruleReg = rightRule.RuleService.RegisterRule(rule);
+        Assert.NotNull(ruleReg);
+        Assert.Equal(RegistrationStatusEnum.SUCCESS, ruleReg.Status);
+    }
+
+    [Fact]
+    public void Invalid_NOT_Space()
+    {
+        // Arrange
+        var statement = "not100=99";
+        var rightRule = new RightRule.RightRule().CreateSession();
+
+        // Rule
+        DefinedRule rule = new()
+        {
+            Number = 1,
+            Name = "Rule 1",
+            Statement = statement,
+            Context = "Context",
+            Decision = "EQUALS",
+        };
+
+        var ruleReg = rightRule.RuleService.RegisterRule(rule);
+        Assert.NotNull(ruleReg);
+        Assert.Equal(RegistrationStatusEnum.ERROR, ruleReg.Status);
+    }
+
+    [Fact]
+    public void Valid_NOT_Brackets()
+    {
+        // Arrange
+        var statement = "not(100=99)";
+        var rightRule = new RightRule.RightRule().CreateSession();
+
+        // Rule
+        DefinedRule rule = new()
+        {
+            Number = 1,
+            Name = "Rule 1",
+            Statement = statement,
+            Context = "Context",
+            Decision = "EQUALS",
+        };
+
+        var ruleReg = rightRule.RuleService.RegisterRule(rule);
+        Assert.NotNull(ruleReg);
+        Assert.Equal(RegistrationStatusEnum.SUCCESS, ruleReg.Status);
+    }
+
+    [Fact]
+    public void Valid_NOT_Brackets_AND()
+    {
+        // Arrange
+        var statement = "10=10 and not(100=99)";
+        var rightRule = new RightRule.RightRule().CreateSession();
+
+        // Rule
+        DefinedRule rule = new()
+        {
+            Number = 1,
+            Name = "Rule 1",
+            Statement = statement,
+            Context = "Context",
+            Decision = "EQUALS",
+        };
+
+        var ruleReg = rightRule.RuleService.RegisterRule(rule);
+        Assert.NotNull(ruleReg);
+        Assert.Equal(RegistrationStatusEnum.SUCCESS, ruleReg.Status);
+    }
+
+    [Fact]
+    public void Invalid_AND_MissingLeftOperand()
+    {
+        // Arrange
+        var statement = "and 100=99";
+        var rightRule = new RightRule.RightRule().CreateSession();
+
+        // Rule
+        DefinedRule rule = new()
+        {
+            Number = 1,
+            Name = "Rule 1",
+            Statement = statement,
+            Context = "Context",
+            Decision = "EQUALS",
+        };
+
+        var ruleReg = rightRule.RuleService.RegisterRule(rule);
+        Assert.NotNull(ruleReg);
+        Assert.Equal(RegistrationStatusEnum.ERROR, ruleReg.Status);
+    }
+
+    [Fact]
+    public void Invalid_AND_MissingRightOperand()
+    {
+        // Arrange
+        var statement = "100=99 and";
+        var rightRule = new RightRule.RightRule().CreateSession();
+
+        // Rule
+        DefinedRule rule = new()
+        {
+            Number = 1,
+            Name = "Rule 1",
+            Statement = statement,
+            Context = "Context",
+            Decision = "EQUALS",
+        };
+
+        var ruleReg = rightRule.RuleService.RegisterRule(rule);
+        Assert.NotNull(ruleReg);
+        Assert.Equal(RegistrationStatusEnum.ERROR, ruleReg.Status);
+    }
+
 }

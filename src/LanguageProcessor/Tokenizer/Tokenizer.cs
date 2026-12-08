@@ -80,13 +80,43 @@ internal sealed class Tokenizer : ITokenizer
             }
             var value = sb.ToString();
 
+            // A complete registered operator alias takes precedence over keyword prefixes.
+            if (IsLogicOperator(value))
+                return new Token(TokenTypeEnum.OPERATOR, value, start);
+
+            if (value.StartsWith("not", StringComparison.Ordinal) &&
+                value.Length > 3 &&
+                !char.IsWhiteSpace(_statement[start + 3]) &&
+                _statement[start + 3] != '(')
+            {
+                throw new FormatException($"The 'not' keyword at position {start} must be followed by whitespace or '('.");
+            }
+
             // Logical keywords - case sensitive: valid only as lower-case
             if (value.Equals("and", StringComparison.Ordinal))
+            {
+                if (!ValidateLogicalKeywordSpacing(start, value.Length, allowParentheses: false))
+                {
+                    throw new FormatException($"Logical keyword '{_statement.Substring(start, value.Length)}' at position {start} must be separated from adjacent text.");
+                }
                 return new Token(TokenTypeEnum.AND, value, start);
+            }
             if (value.Equals("or", StringComparison.Ordinal))
+            {
+                if (!ValidateLogicalKeywordSpacing(start, value.Length, allowParentheses: false))
+                {
+                    throw new FormatException($"Logical keyword '{_statement.Substring(start, value.Length)}' at position {start} must be separated from adjacent text.");
+                }
                 return new Token(TokenTypeEnum.OR, value, start);
+            }
             if (value.Equals("not", StringComparison.Ordinal))
+            {
+                if (!ValidateLogicalKeywordSpacing(start, value.Length, allowParentheses: true))
+                {
+                    throw new FormatException($"Logical keyword '{_statement.Substring(start, value.Length)}' at position {start} must be separated from adjacent text.");
+                }
                 return new Token(TokenTypeEnum.NOT, value, start);
+            }
 
             // Logical keywords - wrong case
             if (value.ToUpper().Equals("AND", StringComparison.Ordinal))
@@ -288,6 +318,21 @@ internal sealed class Tokenizer : ITokenizer
     {
         while (_pos < _statement.Length && char.IsWhiteSpace(_statement[_pos]))
             _pos++;
+    }
+
+    private bool ValidateLogicalKeywordSpacing(int start, int length, bool allowParentheses)
+    {
+        char? previous = start > 0 ? _statement[start - 1] : null;
+        char? next = start + length < _statement.Length ? _statement[start + length] : null;
+
+        bool IsBoundary(char? character) => character is null || char.IsWhiteSpace(character.Value) ||
+            (allowParentheses && character is '(' or ')');
+
+        if (!IsBoundary(previous) || !IsBoundary(next))
+        {
+            return false;
+        }
+        return true;
     }
 
     private bool FoundOneDot(string Value)
