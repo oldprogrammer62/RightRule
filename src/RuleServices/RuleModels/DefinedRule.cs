@@ -19,7 +19,7 @@ public sealed class DefinedRule : RuleDefinition
     {
     }
 
-    internal RuleRegistrationResult Register(IRuleService ruleRegistrationService)
+    public RuleRegistrationResult Register(IRuleService ruleRegistrationService)
     {
         return ruleRegistrationService.RegisterRule(this);
     }
