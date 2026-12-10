@@ -37,6 +37,8 @@ public class RightRuleDeveloper_Tests
         Assert.NotNull(appliedRules);
         var appliedRule = Assert.Single(appliedRules);
         Assert.Equal("CustomerAllowed", appliedRule.RuleName);
+
+        ProcessDecision_NewCustomer(appliedRules);
     }
 
     private bool RegisterRules(IRightRuleSession rr)
@@ -123,7 +125,62 @@ public class RightRuleDeveloper_Tests
         return true;
     }
 
-    public List<RightRule.RightRuleResult<IProcessedRule>> ApplyRules(IRightRuleSession rr, string contextName, RightRule.LanguageProcessor.Evaluator.EvaluationTypeEnum? evaluationType = RightRule.LanguageProcessor.Evaluator.EvaluationTypeEnum.FIRST)
+    private void ProcessDecision_NewCustomer(List<RightRuleResult<IProcessedRule>> results)
+    {
+        if (results == null || results.Count == 0)
+        {
+            return;
+        }
+        RightRuleResult<IProcessedRule>? priorityRule = GetPriorityRule(results);
+        if (priorityRule == null)
+        {
+            return;
+        }
+        switch (priorityRule.Decision)
+        {
+            case "Allowed": break;
+            case "NotAllowed": break;
+            default:
+                Console.WriteLine($"Unknown decision: {priorityRule.Decision}");
+                break;
+        }
+    }
+
+
+    private void ProcessDecision_PlaceOrder(List<RightRuleResult<IProcessedRule>> results)
+    {
+        if (results == null || results.Count == 0)
+        {
+            return;
+        }
+        RightRuleResult<IProcessedRule>? priorityRule = GetPriorityRule(results);
+        if (priorityRule == null)
+        {
+            return;
+        }
+        switch (priorityRule.Decision)
+        {
+            case "NewCustLowValue": break;
+            case "NewCustHighValue": break;
+            case "ExistingCustLowValue": break;
+            case "ExistingCustHighValue": break;
+            default:
+                Console.WriteLine($"Unknown decision: {priorityRule.Decision}");
+                break;
+        }
+    }
+
+
+    private RightRuleResult<IProcessedRule>? GetPriorityRule(List<RightRuleResult<IProcessedRule>> results)
+    {
+        if (results == null || results.Count == 0)
+        {
+            return null;
+        }
+        return results[0];
+    }
+
+    public List<RightRule.RightRuleResult<IProcessedRule>> ApplyRules(IRightRuleSession rr, string contextName, RightRule.LanguageProcessor.Evaluator.EvaluationTypeEnum? evaluationType)
     {
         if (string.IsNullOrWhiteSpace(contextName)) return new List<RightRule.RightRuleResult<IProcessedRule>>();
         evaluationType ??= RightRule.LanguageProcessor.Evaluator.EvaluationTypeEnum.FIRST;
