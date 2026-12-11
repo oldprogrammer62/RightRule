@@ -7,6 +7,7 @@ A statement is a Boolean expression made from comparisons. A data reference uses
 ```text
 Customer.age >= 18
 Customer.status equals "active"
+Customer.age>=18
 Customer.age >= 18 and Customer.country = "GB"
 Customer.isBlocked = true or Customer.riskScore > 80
 Customer.age >= 18 and (Customer.country = "GB" or Customer.country = "IE")
@@ -15,7 +16,9 @@ not Customer.isBlocked = true
 
 `and` binds more tightly than `or`; parentheses make grouping explicit. `not` negates a primary expression. Operator words and aliases are resolved case-insensitively. The built-in operator set is described in [Technical-Operators](Technical-Operators.md); the active operator registrations determine which aliases can be used. Use `StatementSyntaxCheck` or `StatementSyntaxCheckAsync` to obtain syntax diagnostics.
 
-The grammar in `LanguageProcessor/grammar.txt` is a useful overview, but is not a complete catalogue of runtime operator aliases or all typed-value behavior. A syntactically valid statement can still fail during evaluation if referenced data is missing or values are incompatible with the operator.
+The standard service registration uses the compact grammar tokenizer. Registered symbolic operators can be adjacent to operands, so `Customer.age>=18`, `Customer.status="active"`, and `Customer.age!=18` are accepted when those aliases are registered. The tokenizer separates the longest matching registered symbolic alias from surrounding text before normal tokenization. It does not change quoted string contents. Word aliases such as `equals` still need whitespace on both sides (`Customer.status equals "active"`); logical keywords `and`, `or`, and `not` also retain their whitespace or parenthesis-boundary rules. Compact syntax applies to registered aliases, so check `GetRegisteredAliases()` when a symbol is not recognized.
+
+The grammar in `LanguageProcessor/grammar.txt` summarizes the expression structure and compact operator spacing. It is not a complete catalogue of runtime operator aliases or all typed-value behavior. A syntactically valid statement can still fail during evaluation if referenced data is missing or values are incompatible with the operator.
 
 ## Rule definition
 

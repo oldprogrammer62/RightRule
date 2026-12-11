@@ -12,6 +12,8 @@
 | `RightRule(RightRuleOptions options, ILoggerFactory loggerFactory)` | Creates an instance with both dependencies. Neither argument may be null. |
 | `CreateSession()` | Validates copied session options, builds a private DI provider, and returns a session that owns that provider. It throws `ArgumentException` when options are invalid. |
 
+`DefaultOperatorNames` and `CustomOperatorNames` are public mutable lists initialized from the supplied options. They are copied into sessions when `CreateSession()` is called; configure options before creating the `RightRule` instance or session.
+
 ## `IRightRuleSession` properties
 
 | Property | Description |
@@ -19,7 +21,7 @@
 | `RuleService` | Rule operations, including rule registration, loading, retrieval, validation, serialization, and application. |
 | `DataService` | Data operations exposed by RightRule. |
 | `DataAdaptorService` | Registration and use of data adaptors. |
-| `OperatorService` | Access to operator operations and registration. The interface annotation is nullable; check it before use in nullable-aware code. |
+| `OperatorService` | Operator operations and registration. The interface declares this property nullable; the current session resolves it as a required service. |
 | `RightRuleOptions` | Effective options used by this session. |
 | `ServiceProvider` | The provider from which session services were resolved. Use this for advanced integration with the session's service scope. |
 | `Logger` | Logger associated with this session. |
@@ -28,7 +30,9 @@ The services expose their own public interfaces; consult those interface APIs fo
 
 ## Syntax checks
 
-`StatementSyntaxCheck(string Statement)` checks a rule statement synchronously and returns a `CheckStatementResult`. `StatementSyntaxCheckAsync(string Statement)` provides the asynchronous form. Both return a failure result for null, empty, or whitespace input; otherwise they delegate to RightRule's syntax checker. The synchronous method blocks for the asynchronous check, so prefer the asynchronous method in asynchronous application code.
+`SyntaxCheck(string Statement)` checks a statement synchronously and returns `SyntaxCheckResult`. `SyntaxCheckAsync(string Statement)` is the asynchronous form. Both return a failure result for null, empty, or whitespace input; otherwise they delegate to the syntax checker. The synchronous method blocks on the asynchronous implementation, so prefer `SyntaxCheckAsync` in asynchronous application code.
+
+`DataCheck(ParsedRule rule)` checks a parsed rule's data references and returns `DataCheckResult`. Passing null returns a successful check with an empty message. Data checking behavior is also controlled by the session's `DataCheck` option during evaluation.
 
 ## Lifetime methods
 

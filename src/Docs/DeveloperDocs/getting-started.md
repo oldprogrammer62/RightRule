@@ -21,8 +21,10 @@ var options = new RightRuleOptions
 var rightRule = new RightRule.RightRule(options);
 using IRightRuleSession session = rightRule.CreateSession();
 
-var syntax = await session.StatementSyntaxCheckAsync("age >= 18");
+var syntax = await session.SyntaxCheckAsync("age >= 18");
 ```
+
+The standard service registration supports compact symbolic comparisons as well, for example `Customer.age>=18` or `Customer.status="active"`. Registered word operators such as `equals` still require spaces around the word: `Customer.status equals "active"`.
 
 If an application already configures logging, pass its `ILoggerFactory` to `RightRule`. The logger factory is used by services created in each session. With no factory supplied, RightRule uses a null logger factory.
 
@@ -43,6 +45,8 @@ The four constructors are `RightRule()`, `RightRule(RightRuleOptions)`, `RightRu
 | `LoadCustomOperators` | `true` | Loads custom operators. When enabled, a usable custom operator library path must be available. |
 | `LoadDefaultOperators` | `true` | Loads the built-in default operators. |
 | `CustomOperatorLibraryPath` | Library configured default, if present | Path used to locate custom operator configuration and libraries. |
+| `DefaultOperatorNames` | Empty list | Optional list of built-in operator names to load; empty loads all built-ins. |
+| `CustomOperatorNames` | Empty list | Optional list of custom operator names to load; empty loads all configured custom operators. |
 
 Options can be initialized in code or from an `IConfiguration` section named `RightRule`. The configuration constructor reads the same option names shown above; boolean values must parse as booleans. The library also reads fallback boolean settings and `CustomOperatorConfigPath` from its accompanying `.dll.config` file. Relative custom operator paths from that file are resolved relative to the library assembly. If no path is configured, the library default path is empty; disable `LoadCustomOperators` when custom operators are not needed.
 
@@ -70,8 +74,10 @@ using var provider = services.BuildServiceProvider();
 using var scope = provider.CreateScope();
 var session = scope.ServiceProvider.GetRequiredService<IRightRuleSession>();
 
-var syntax = await session.StatementSyntaxCheckAsync("age >= 18");
+var syntax = await session.SyntaxCheckAsync("age >= 18");
 ```
+
+The built-in `AddRightRule` registration also uses the compact grammar tokenizer. If another registration replaces the tokenizer or parser factories, call `services.UseCompactGrammar()` after that registration to restore compact symbolic operator handling.
 
 Registration supports `AddRightRule()`, `AddRightRule(RightRuleOptions)`, and `AddRightRule(Action<RightRuleOptions>)`. Each returns the `IServiceCollection`, so further registrations can be chained. The no-argument overload uses default options. The options overload registers the supplied options instance. The action overload creates default options, applies the action, then registers them. Registration fills a blank custom operator path with the library default and adds RightRule's scoped services and logging services. The application owns the root provider and scopes it creates; dispose them according to the host's lifetime model.
 

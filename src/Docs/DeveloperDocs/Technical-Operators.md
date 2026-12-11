@@ -2,6 +2,8 @@
 
 Operators compare the left and right operands of a rule condition. A statement selects an operator by an alias, such as `equals`, `=`, or a custom word alias. The active aliases are available from `session.OperatorService.GetRegisteredAliases()`; operator names and aliases are resolved case-insensitively. Operators may also receive the rule's `OptionalData` as operator-specific configuration.
 
+The standard service registration uses compact grammar for symbolic aliases. A registered symbol can touch either operand (`Customer.age>=18` or `Customer.status="active"`); text aliases still require spaces (`Customer.status equals "active"`). The compact tokenizer chooses the longest registered symbolic alias at each position outside quoted strings, then passes the separated statement to the regular tokenizer. This lets longer aliases such as `>=` take precedence over shorter prefixes when both are registered. It does not make unregistered symbols valid. Check the active alias map when documenting or composing statements.
+
 ## Built-in operators
 
 RightRule ships with `Contains`, `DoesNotContain`, `Equals`, `GreaterThanOrEquals`, `In`, `LessThan`, and `NotEquals`. Use aliases reported by the current operator service as the supported statement spellings. Input types and comparison semantics depend on each operator; make sure registered values and literal values are compatible.

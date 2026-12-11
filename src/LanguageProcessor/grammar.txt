@@ -41,7 +41,11 @@
 <array>           ::= "[" (<number> ("," <number>)* | <string_literal> ("," <string_literal>)*) "]"
 <string_literal>  ::= single-quoted or double-quoted string
 
-Text operators require spaces on both sides.
-Symbol operators may be adjacent to operands or surrounded by spaces.
+The default compact grammar separates registered symbolic operators from adjacent
+operands, so spaces are optional around them. When multiple registered symbolic
+aliases match at the same position, the longest alias is selected. Quoted string
+contents are not scanned for operators.
+
+Registered text operators require spaces on both sides.
 The logical keywords "and" and "or" require whitespace on both sides. The
 keyword "not" requires whitespace or a parenthesis boundary on each side.

@@ -9,6 +9,8 @@ Do **not** modify existing C# code.
 Do **not** create any new tests.
 Do **not** create XML comments inside the code base.
 Document names:
+- RightRule_Summary.md
+- RIGHTRULE_TECHNICAL_USER_MANUAL.md
 - getting-started.md
 - service-reference.md
 - sessions.md

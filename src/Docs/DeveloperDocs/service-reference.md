@@ -59,9 +59,9 @@ When applying a single rule, the context default is returned if no rule produces
 
 The synchronous forms block on their asynchronous equivalents. Prefer async methods in asynchronous code. Context is required. Application exceptions are represented as error `RightRuleResult` values by the service methods.
 
-### Rule implementation helpers (internal)
+### Rule implementation helpers (private)
 
-The internal `ValidateRule` and `ParseRule` methods validate definitions and parse statements, passing the `Diagnostics` option into parsing. `ApplyRules_SingleResultAsync` selects the first applied result or builds a default; `ApplyRules_MultipleResultAsync` delegates evaluation to the rule application service. `BuildDefaultResult`, `BuildResults`, and the `BuildResult` overloads translate service results into public `RightRuleResult` values. `BuildResultObject` maps a processed rule's boolean result to success/failure. `MakeDecisionData` interpolates the true or false decision payload corresponding to the evaluated outcome. These are private implementation details.
+`ValidateRule` delegates definition validation; `ParseRule` parses the statement and passes the session's `Diagnostics` option. `ValidateRules` validates a loaded batch. `ApplyRules_SingleResultAsync` selects one service result or a default; `ApplyRules_MultipleResultAsync` delegates to the application service. `BuildDefaultResult`, `BuildResults`, and the `BuildResult` overloads translate internal service results into public `RightRuleResult<IProcessedRule>` values. `BuildResultObject` maps a processed rule to applicable, nonapplicable, default, or error status. `MakeDecisionData` interpolates the decision payload. These are private implementation details, not callable entry points.
 
 ## Data service
 
@@ -86,9 +86,9 @@ The internal `ValidateRule` and `ParseRule` methods validate definitions and par
 
 `RegisterData` expects adaptors to produce an `AdaptorDataStructure`; input that cannot be adapted returns a failure result. For direct application code, register normal input through this public method rather than the internal overloads.
 
-### Data implementation helpers (internal)
+### Data implementation helpers
 
-`IsValidDataIdentifier` delegates identifier validation to the data validator. The internal `AddData` overloads merge a dictionary, one `(string, object)` tuple, a list of such tuples, or a named value into a dataset, creating the dataset when necessary. `AddData(List<Dataset>)` adds loaded datasets and creates success results; `CreateDataSet` constructs and tracks a dataset. These implementation helpers are not part of `IDataService`.
+`IsValidDataIdentifier` (internal) delegates identifier checks to the data validator. The internal `AddData` overloads add a dictionary, one `(string, object)` tuple, a list of such tuples, or one named value to a dataset, creating a dataset when needed. The private `AddData(List<Dataset>)` adds validated loaded datasets and returns one success result per dataset; `CreateDataSet` creates and tracks a dataset. Private `RegisterData(datasetName, dictionary)` stores adapted values. `ValidateData` validates loaded datasets before insertion. These helpers are not application entry points.
 
 ## Data adaptor service
 
@@ -122,11 +122,11 @@ Aliases are normalized and matched without case sensitivity. Duplicate aliases p
 
 ### Operator implementation helpers (internal)
 
-`LoadDefaultOperators` and `LoadCustomOperators` call their respective loaders; custom loading returns no operators when the configured path is blank or the file is missing. `LoadStartUpOperators` combines enabled sources and checks alias uniqueness. `LoadAllOperators` selects sources using the two load flags. `RegisterAllOperators(options)` replaces the current operator list and alias map with the selected startup set. `OperatorExists`, both `OperatorAliasesUnique` overloads, `MakeOperatorAliases`, and `RegisterOperatorAliases` support duplicate checks and alias-map construction. `Dispose()` disposes every currently registered operator. These are implementation details; the helper methods are internal or private, not application entry points.
+`LoadDefaultOperators(options)` calls the built-in loader and, when `DefaultOperatorNames` is nonempty, filters by operator name. `LoadCustomOperators(options)` reads the custom operator configuration path and filters by `CustomOperatorNames`; it returns no operators when the path is blank or missing. `RegisterAllOperators(options)` chooses sources by the load flags and rebuilds the operator list and alias map. The current implementation reads the custom configuration path from the service's captured options. `Dispose()` disposes every currently registered operator. Private `LoadStartUpOperators` and `LoadAllOperators` coordinate source loading; `OperatorExists` and the two `OperatorAliasesUnique` overloads check duplicate names/aliases; `MakeOperatorAliases`, `RegisterOperatorAliases`, and `GetCleanAliases` build the alias map. These helpers are not application entry points.
 
 ## Options
 
-`RightRuleOptions` is public and sealed. Its parameterless constructor reads the library's accompanying `.dll.config` boolean settings and uses defaults when settings are absent. `RightRuleOptions(IConfiguration)` starts with those defaults and overlays the `RightRule` section. The configuration keys are `DataCheck`, `Diagnostics`, `LoadCustomOperators`, `LoadDefaultOperators`, and `CustomOperatorLibraryPath`. A null configuration throws `ArgumentNullException`; invalid boolean text throws during parsing. Empty or whitespace boolean values preserve the existing fallback.
+`RightRuleOptions` is public and sealed. Its parameterless constructor reads the library's accompanying `.dll.config` boolean settings and uses defaults when settings are absent. `RightRuleOptions(IConfiguration)` starts with those defaults and overlays the `RightRule` section, including the optional `DefaultOperatorNames` and `CustomOperatorNames` lists. Boolean configuration values must parse as booleans. A null configuration throws `ArgumentNullException`; invalid boolean text throws during parsing. Empty or whitespace boolean values preserve the existing fallback.
 
 | Property | Default | Effect |
 | --- | --- | --- |
@@ -135,12 +135,14 @@ Aliases are normalized and matched without case sensitivity. Duplicate aliases p
 | `LoadCustomOperators` | `true` | Enables custom operator loading. |
 | `LoadDefaultOperators` | `true` | Enables built-in operator loading. |
 | `CustomOperatorLibraryPath` | Library config path or empty | Path to custom operator configuration; relative paths from library config resolve from the library assembly directory. |
+| `DefaultOperatorNames` | Empty list | Optional allowlist of built-in operators by name; empty means all available built-ins. |
+| `CustomOperatorNames` | Empty list | Optional allowlist of custom operators by name; empty means all loaded custom operators. |
 
 `RightRule` copies these values when creating each session. Configure options before creating a local `RightRule`, or supply options through DI registration.
 
-### Options implementation helpers (internal)
+### Options implementation helpers (private/library support)
 
-`RightRuleLibraryDefaults.ReadSetting` reads a key from the library assembly's adjacent config file. `ReadConfiguration` opens that file when present. `ReadCustomOperatorLibraryPath` resolves `CustomOperatorConfigPath` relative to the assembly directory and returns an empty string when it is absent. `ReadBoolean` parses a configuration value or preserves its fallback; `ReadLibraryBoolean` parses a library config value or returns null to signal use of the property default. `RightRule.CheckOptions` fills an empty custom operator path with the library default and rejects the options only if custom loading is enabled and the path remains empty. `RightRule.CreateSession` copies options before validation, so subsequent caller mutations do not affect sessions. These helpers and `RightRuleLibraryDefaults` are internal implementation details.
+`ReadBoolean` parses a supplied Boolean or preserves its fallback; `ReadLibraryBoolean` returns null when a setting is absent. `RightRuleLibraryDefaults.ReadSetting` reads the adjacent library `.dll.config`; `ReadConfiguration` opens it when present; `ReadCustomOperatorLibraryPath` resolves the configured path relative to the library assembly and otherwise returns an empty path. `RightRule` copies its options when constructing a session. These helpers are implementation details.
 
 ## Overrides
 

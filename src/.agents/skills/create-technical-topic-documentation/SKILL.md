@@ -23,10 +23,14 @@ Do **not** modify existing C# code.
 Do **not** create any new tests.
 Do **not** create XML comments inside the code base.
 Document names:
+- getting-started.md
+- service-reference.md
+- sessions.md
 - Technical-Rule-Language-and-Definitions.md
 - Technical-Rule-Application.md
 - Technical-Operators.md
 - Technical-Data-Registration-and-Adaptors.md
+
 Do **not** modify any other existing documents.
 Do create new Technical docs if other topics are discovered.
 
