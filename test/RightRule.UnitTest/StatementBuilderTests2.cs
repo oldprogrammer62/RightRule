@@ -56,7 +56,7 @@ public class StatementBuilderTests2
     public async Task BuildAppliedStatement_RendersIdentifierAndFormatsResolvedValues()
     {
         var dataService = CreateDataService();
-        dataService.AddData("Customer", "Name", "A \"quote\"\\path");
+        dataService.RegisterData("Customer", "Name", "A \"quote\"\\path");
         var builder = new StatementBuilder(dataService);
         var node = Condition(
             OperandKindEnum.IDENTIFIER, "Customer.Name",
@@ -72,7 +72,7 @@ public class StatementBuilderTests2
     public async Task BuildAppliedStatement_ResolvesVariablesAndFormatsBooleans()
     {
         var dataService = CreateDataService();
-        dataService.AddData("Threshold", "Threshold", 21);
+        dataService.RegisterData("Threshold", "Threshold", 21);
         var builder = new StatementBuilder(dataService);
         var node = Condition(
             OperandKindEnum.VARIABLE, "Threshold",

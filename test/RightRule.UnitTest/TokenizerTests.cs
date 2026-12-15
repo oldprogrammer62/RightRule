@@ -210,7 +210,7 @@ public sealed class TokenizerTests
 
         var dataService = new DataService(validator, dss, dls, das, NullLogger<DataService>.Instance);
 
-        dataService.AddData("customer", ("age", (object)42));
+        dataService.RegisterData("customer", ("age", (object)42));
 
         var token = CreateTokenizer(
             "customer.age",

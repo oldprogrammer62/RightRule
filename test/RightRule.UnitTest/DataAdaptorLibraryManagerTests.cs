@@ -14,7 +14,7 @@ public class DataAdaptorLibraryManagerTests
     [Fact]
     public void Constructor_RegistersDefaultAdaptors()
     {
-        Assert.Equal(6, _manager.RegisteredDataAdaptors.Count());
+        Assert.Equal(9, _manager.RegisteredDataAdaptors.Count());
     }
 
     [Fact]

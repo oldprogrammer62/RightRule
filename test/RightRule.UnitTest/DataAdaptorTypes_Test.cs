@@ -207,27 +207,26 @@ public class DataAdaptorTypes_Test
         Assert.Equal(2, ds.GetDataItems().Count());
     }
 
+    [Fact]
+    public void NoAdaptor_DatasetDataItemObject()
+    {
+        var rr = new RightRule.RightRule().CreateSession();
 
-    //[Fact]
-    //public void Adaptor_DatasetStringString()
-    //{
-    //    var rr = new RightRule.RightRule().CreateSession();
+        string Data1 = "111";
+        string Data2 = "222";
 
-    //    string Data1 = "111";
-    //    string Data2 = "222";
+        var dataReg1 = rr.DataService.RegisterData("Data", "Data1", Data1);
+        var dataReg2 = rr.DataService.RegisterData("Data", "Data2", Data2);
 
-    //    var dataReg1 = rr.DataService.RegisterData("Data", "Data1", Data1);
-    //    var dataReg2 = rr.DataService.RegisterData("Data", "Data2", Data2);
+        Assert.NotNull(dataReg1);
+        Assert.Equal(RegistrationStatusEnum.SUCCESS, dataReg1.Status);
 
-    //    Assert.NotNull(dataReg1);
-    //    Assert.Equal(RegistrationStatusEnum.SUCCESS, dataReg1.Status);
+        Assert.NotNull(dataReg2);
+        Assert.Equal(RegistrationStatusEnum.SUCCESS, dataReg2.Status);
 
-    //    Assert.NotNull(dataReg2);
-    //    Assert.Equal(RegistrationStatusEnum.SUCCESS, dataReg2.Status);
-
-    //    var ds = Assert.Single(rr.DataService.RegisteredDatasets);
-    //    Assert.NotNull(ds);
-    //    Assert.Equal("Data", ds.DatasetName);
-    //    Assert.Equal(2, ds.GetDataItems().Count());
-    //}
+        var ds = Assert.Single(rr.DataService.RegisteredDatasets);
+        Assert.NotNull(ds);
+        Assert.Equal("Data", ds.DatasetName);
+        Assert.Equal(2, ds.GetDataItems().Count());
+    }
 }

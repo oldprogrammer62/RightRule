@@ -86,7 +86,7 @@ public class StringTransformationTests
         IInterpolate sInt = new StringInterpolator(dataservice);
         var trans = new InterpolatorService(sInt);
 
-        dataservice.AddData("a", "a", "FoundA");
+        dataservice.RegisterData("a", "a", "FoundA");
 
         var input = "Hello World from $a.a thanks";
         var output = trans.Interpolate(input).ToString();
@@ -104,7 +104,7 @@ public class StringTransformationTests
         IInterpolate sInt = new StringInterpolator(dataservice);
         var trans = new InterpolatorService(sInt);
 
-        dataservice.AddData("a", "a", "FoundA");
+        dataservice.RegisterData("a", "a", "FoundA");
 
         var input = "Hello World from $a thanks";
         var output = trans.Interpolate(input).ToString();
@@ -122,7 +122,7 @@ public class StringTransformationTests
         IInterpolate sInt = new StringInterpolator(dataservice);
         var trans = new InterpolatorService(sInt);
 
-        dataservice.AddData("a", "a", "FoundA");
+        dataservice.RegisterData("a", "a", "FoundA");
 
         var input = "$a Hello World from thanks";
         var output = trans.Interpolate(input).ToString();
@@ -141,7 +141,7 @@ public class StringTransformationTests
         IInterpolate sInt = new StringInterpolator(dataservice);
         var trans = new InterpolatorService(sInt);
 
-        dataservice.AddData("a", "a", "FoundA");
+        dataservice.RegisterData("a", "a", "FoundA");
 
         var input = "$a.a Hello World from thanks";
         var output = trans.Interpolate(input).ToString();
@@ -159,7 +159,7 @@ public class StringTransformationTests
         IInterpolate sInt = new StringInterpolator(dataservice);
         var trans = new InterpolatorService(sInt);
 
-        dataservice.AddData("a", "a", "FoundA");
+        dataservice.RegisterData("a", "a", "FoundA");
 
         var input = "Hello World from thanks $a";
         var output = trans.Interpolate(input).ToString();
@@ -177,7 +177,7 @@ public class StringTransformationTests
         IInterpolate sInt = new StringInterpolator(dataservice);
         var trans = new InterpolatorService(sInt);
 
-        dataservice.AddData("a", "a", "FoundA");
+        dataservice.RegisterData("a", "a", "FoundA");
 
         var input = "Hello World from thanks $a.a";
         var output = trans.Interpolate(input).ToString();
@@ -195,10 +195,10 @@ public class StringTransformationTests
         IInterpolate sInt = new StringInterpolator(dataservice);
         var trans = new InterpolatorService(sInt);
 
-        dataservice.AddData("a", "a", "FoundA");
-        dataservice.AddData("b", "b", "FoundB");
-        dataservice.AddData("c", "c", "FoundC");
-        dataservice.AddData("d", "d", "FoundD");
+        dataservice.RegisterData("a", "a", "FoundA");
+        dataservice.RegisterData("b", "b", "FoundB");
+        dataservice.RegisterData("c", "c", "FoundC");
+        dataservice.RegisterData("d", "d", "FoundD");
 
         var input = "Hello World from thanks $a.a $b.b $c $d";
         var output = trans.Interpolate(input).ToString();
@@ -218,9 +218,9 @@ public class StringTransformationTests
         IInterpolate sInt = new StringInterpolator(dataservice);
         var trans = new InterpolatorService(sInt);
 
-        dataservice.AddData("firstname", "firstname", "John");
-        dataservice.AddData("surname", "surname", "Doe");
-        dataservice.AddData("postcode", "postcode", "IP6 0NL");
+        dataservice.RegisterData("firstname", "firstname", "John");
+        dataservice.RegisterData("surname", "surname", "Doe");
+        dataservice.RegisterData("postcode", "postcode", "IP6 0NL");
 
         var input = json;
         var output = trans.Interpolate(input).ToString();
@@ -240,9 +240,9 @@ public class StringTransformationTests
         IInterpolate sInt = new StringInterpolator(dataservice);
         var trans = new InterpolatorService(sInt);
 
-        dataservice.AddData("person", "firstname", "John");
-        dataservice.AddData("person", "surname", "Doe");
-        dataservice.AddData("person", "postcode", "IP6 0NL");
+        dataservice.RegisterData("person", "firstname", "John");
+        dataservice.RegisterData("person", "surname", "Doe");
+        dataservice.RegisterData("person", "postcode", "IP6 0NL");
 
         var input = json;
         var output = trans.Interpolate(input).ToString();
@@ -262,10 +262,10 @@ public class StringTransformationTests
         IInterpolate sInt = new StringInterpolator(dataservice);
         var trans = new InterpolatorService(sInt);
 
-        dataservice.AddData("person", "firstname", "John");
-        dataservice.AddData("person", "surname", "Doe");
-        dataservice.AddData("person", "postcode", "IP6 0NL");
-        dataservice.AddData("order", "discount", 15);
+        dataservice.RegisterData("person", "firstname", "John");
+        dataservice.RegisterData("person", "surname", "Doe");
+        dataservice.RegisterData("person", "postcode", "IP6 0NL");
+        dataservice.RegisterData("order", "discount", 15);
 
         var input = json;
         var output = trans.Interpolate(input).ToString();

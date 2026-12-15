@@ -8,6 +8,27 @@ namespace RightRule.DataServices;
 
 internal sealed partial class DataService : IDataService
 {
+    public DataRegistrationResult RegisterData<T>(string DatasetName, string DataItemName, T Data) where T: notnull
+    {
+        var dataResult = AddData(DatasetName, DataItemName, Data);
+        if (dataResult == null)
+        {
+            return new DataRegistrationResult()
+            {
+                Status = RegistrationStatusEnum.FAILURE,
+                DataType = DataTypes.DATASET,
+                Name = DatasetName
+            };
+        }
+
+        return new DataRegistrationResult()
+        {
+            Status = RegistrationStatusEnum.SUCCESS,
+            DataType = DataTypes.DATASET,
+            Name = DatasetName
+        };
+    }
+
     public DataRegistrationResult RegisterData<T>(string DatasetName, T Data) where T : notnull
     {
         if (_dataAdaptorService == null)
@@ -30,8 +51,8 @@ internal sealed partial class DataService : IDataService
                 Name = DatasetName
             };
         }
-        var dataRegistrationResult = RegisterData(DatasetName, dataResult.Data);
 
+        var dataRegistrationResult = RegisterData(DatasetName, dataResult.Data);
         if (dataRegistrationResult.Status == RegistrationStatusEnum.SUCCESS)
         {
             if (_logger.IsEnabled(LogLevel.Information))
@@ -68,7 +89,7 @@ internal sealed partial class DataService : IDataService
 
     // Add Dictionary of data
     // Will be discover as DatasetName.Identifier
-    internal Dataset AddData(string DatasetName, Dictionary<string, object> DataItems)
+    private Dataset AddData(string DatasetName, Dictionary<string, object> DataItems)
     {
         var dataset = GetRegisteredData(DatasetName);
         if (dataset == null)
@@ -96,7 +117,7 @@ internal sealed partial class DataService : IDataService
 
     // Add Tuple of data
     // Will be discover as DatasetName.Identifier
-    internal Dataset AddData(string DatasetName, ValueTuple<string, object> DataItem)
+    private Dataset AddData(string DatasetName, ValueTuple<string, object> DataItem)
     {
         var dataset = GetRegisteredData(DatasetName);
         if (dataset == null)
@@ -117,7 +138,7 @@ internal sealed partial class DataService : IDataService
 
     // Add List of Tuples of data
     // Will be discover as DatasetName.Identifier
-    internal Dataset AddData(string DatasetName, List<ValueTuple<string, object>> DataItems)
+    private Dataset AddData(string DatasetName, List<ValueTuple<string, object>> DataItems)
     {
         var dataset = GetRegisteredData(DatasetName);
         if (dataset == null)
@@ -138,7 +159,7 @@ internal sealed partial class DataService : IDataService
 
     // Add Variable by name
     // Will be discover as DatasetName.Identifier
-    internal Dataset AddData(string DatasetName, string DataItemName, object DataItemValue)
+    private Dataset AddData(string DatasetName, string DataItemName, object DataItemValue)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(DatasetName, nameof(DatasetName));
         ArgumentException.ThrowIfNullOrWhiteSpace(DataItemName, nameof(DataItemName));

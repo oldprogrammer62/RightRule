@@ -34,17 +34,28 @@ public class DataServiceTests
     {
         var service = CreateDataService();
 
-        var dataset = service.AddData(
-            "Customer",
+        var dsName = "Customer";
+
+        var dataset = service.RegisterData(
+            dsName,
             new Dictionary<string, object> { ["Name"] = "Ada" });
+        Assert.Single(service.GetDataItemNames(dsName));
 
-        Assert.Same(dataset, service.AddData("customer", ("Age", (object)37)));
-        Assert.Same(dataset, service.AddData(
+        var dataset2 = service.RegisterData(
+            "Customer",
+            new Dictionary<string, object> { ["Age"] = 37 });
+        Assert.Equal(2, service.GetDataItemNames(dsName).Count);
+
+        var dataset3 = service.RegisterData(
             "CUSTOMER",
-            new List<(string, object)> { ("Active", true) }));
-        Assert.Same(dataset, service.AddData("Customer", "City", "London"));
+            new List<(string, object)> { ("Active", true) });
+        Assert.Equal(3, service.GetDataItemNames(dsName).Count);
 
-        Assert.Equal(4, dataset.DataItems.Count);
+        var dataset4 = service.RegisterData(
+            "customer",
+            new List<(string, object)> { ("City", "London") });
+        Assert.Equal(4, service.GetDataItemNames(dsName).Count);
+
         Assert.Equal("Ada", service.GetDataItemValue("Customer", "Name"));
         Assert.Equal(37, service.GetDataItemValue("Customer", "Age"));
         Assert.Equal(true, service.GetDataItemValue("Customer", "Active"));
@@ -55,7 +66,7 @@ public class DataServiceTests
     public void GetDataItem_IsCaseInsensitiveForItemName()
     {
         var service = CreateDataService();
-        service.AddData("Customer", "Name", "Ada");
+        service.RegisterData("Customer", "Name", "Ada");
 
         var item = service.GetDataItem("Customer", "NAME");
 
@@ -68,7 +79,7 @@ public class DataServiceTests
     public void GetDataItemAndValue_ReturnNullWhenDatasetOrItemIsMissing()
     {
         var service = CreateDataService();
-        service.AddData("Customer", "Name", "Ada");
+        service.RegisterData("Customer", "Name", "Ada");
 
         Assert.Null(service.GetDataItem("Missing", "Name"));
         Assert.Null(service.GetDataItem("Customer", "Missing"));
@@ -80,7 +91,7 @@ public class DataServiceTests
     public void GetDataItemNames_ReturnsNamesOrAnEmptyListWhenDatasetIsMissing()
     {
         var service = CreateDataService();
-        var dataset = service.AddData(
+        var datasetResult = service.RegisterData(
             "Customer",
             new Dictionary<string, object>
             {
@@ -89,7 +100,6 @@ public class DataServiceTests
             });
 
         Assert.Equal(new[] { "Name", "Age" }, service.GetDataItemNames("Customer"));
-        Assert.Equal(new[] { "Name", "Age" }, service.GetDataItemNames(dataset));
         Assert.Empty(service.GetDataItemNames("Missing")!);
     }
 
@@ -97,7 +107,7 @@ public class DataServiceTests
     public void Clear_RemovesAllDatasetsAndCanBeCalledWhenEmpty()
     {
         var service = CreateDataService();
-        service.AddData("Customer", "Name", "Ada");
+        service.RegisterData("Customer", "Name", "Ada");
 
         service.DeRegisterData();
 
@@ -113,7 +123,7 @@ public class DataServiceTests
     public void IsValidDataIdentifier_ValidatesDottedDatasetAndItemNames()
     {
         var service = CreateDataService();
-        service.AddData("Customer", "Name", "Ada");
+        service.RegisterData("Customer", "Name", "Ada");
 
         Assert.True(service.IsValidDataIdentifier("Customer.Name"));
         Assert.False(service.IsValidDataIdentifier("Customer.Missing"));
