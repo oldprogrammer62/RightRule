@@ -87,10 +87,9 @@ public class DecisionDataTests
     public void DecisionData_Replacement()
     {
         var rr = new RightRule.RightRule().CreateSession();
-        string town = "New York";
-        rr.DataService.RegisterData("Location", ("Town", town));
 
-        string dd = "Hello World from $Location.Town";
+        var drResult = rr.DataService.RegisterData("Location", "Town", "New York");
+        var drResult2 = rr.DataService.RegisterData("Location", "Population", 2000000);
 
         var rule1 = rr.RuleService.BuildRule()
             .Number(1)
@@ -98,15 +97,14 @@ public class DecisionDataTests
             .Context("Context")
             .Statement("100 = 100 and 100 <> 101")
             .Decision("SAME")
-            .DecisionData(dd)
+            .DecisionData("Hello World from $Location.Town with $Location.Population best wishes")
             .OptionalData("Hello World from Optional")
-            .Build();
-
-        var rrule1 = rr.RuleService.RegisterRule(rule1);
+            .Build()
+            .Register(rr.RuleService);
 
         var result = rr.RuleService.ApplyRule("Context");
 
         Assert.NotNull(result);
-        Assert.Equal(result.DecisionData, "Hello World from New York");
+        Assert.Equal(result.DecisionData, "Hello World from New York with 2000000 best wishes");
     }
 }
