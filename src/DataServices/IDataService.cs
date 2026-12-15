@@ -6,7 +6,7 @@ namespace RightRule.DataServices;
 public interface IDataService
 {
     DataRegistrationResult RegisterData<T>(string DatasetName, T Data) where T : notnull;
-    
+
     List<Dataset> RegisteredDatasets { get; }
     List<string> DataSetNames { get; }
 

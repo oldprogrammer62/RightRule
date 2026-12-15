@@ -1,4 +1,5 @@
 ﻿using RightRule;
+using Xunit.Sdk;
 
 namespace RightRuleTests;
 
@@ -79,5 +80,33 @@ public class DecisionDataTests
 
         Assert.NotNull(result);
         Assert.Equal(result.DecisionData, dd);
+    }
+
+
+    [Fact]
+    public void DecisionData_Replacement()
+    {
+        var rr = new RightRule.RightRule().CreateSession();
+        string town = "New York";
+        rr.DataService.RegisterData("Location", ("Town", town));
+
+        string dd = "Hello World from $Location.Town";
+
+        var rule1 = rr.RuleService.BuildRule()
+            .Number(1)
+            .Name("Name1")
+            .Context("Context")
+            .Statement("100 = 100 and 100 <> 101")
+            .Decision("SAME")
+            .DecisionData(dd)
+            .OptionalData("Hello World from Optional")
+            .Build();
+
+        var rrule1 = rr.RuleService.RegisterRule(rule1);
+
+        var result = rr.RuleService.ApplyRule("Context");
+
+        Assert.NotNull(result);
+        Assert.Equal(result.DecisionData, "Hello World from New York");
     }
 }

@@ -24,11 +24,17 @@ internal sealed class DataAdaptorLibraryManager : IDataAdaptorLibraryManager
     {
         _logger = logger;
 
+        RegisterDataAdaptor(new ObjectDataAdaptor());
         RegisterDataAdaptor(new DictionaryDataAdaptor());
         RegisterDataAdaptor(new StringDataAdaptor());
+
         RegisterDataAdaptor(new TupleStringIntDataAdaptor());
+        RegisterDataAdaptor(new TupleStringStringDataAdaptor());
+        RegisterDataAdaptor(new TupleStringObjectDataAdaptor());
+
         RegisterDataAdaptor(new ListTupleStringIntDataAdaptor());
-        RegisterDataAdaptor(new ObjectDataAdaptor());
+        RegisterDataAdaptor(new ListTupleStringStringDataAdaptor());
+        RegisterDataAdaptor(new ListTupleStringObjectDataAdaptor());
     }
 
     public DataAdaptorRegistrationResult RegisterDataAdaptor(IDataAdaptor DataAdaptor)
