@@ -1,4 +1,5 @@
 ﻿using RightRule.Models;
+using RightRule.System.Common.DataAdaptor;
 
 namespace RightRuleTests;
 
@@ -228,5 +229,27 @@ public class DataAdaptorTypes_Test
         Assert.NotNull(ds);
         Assert.Equal("Data", ds.DatasetName);
         Assert.Equal(2, ds.GetDataItems().Count());
+    }
+
+    [Fact]
+    public void Adaptor_AddNewDataItem()
+    {
+        var rr = new RightRule.RightRule().CreateSession();
+
+        Dictionary<string, object> Data = new Dictionary<string, object>();
+        Data.Add("Name", "John");
+        Data.Add("Age", 30);
+
+        var dataReg = rr.DataService.RegisterData("Data", Data);
+        Assert.NotNull(dataReg);
+        Assert.Equal(RegistrationStatusEnum.SUCCESS, dataReg.Status);
+
+        var dataReg1 = rr.DataService.RegisterData("Data", "Data1", "Hello World");
+        var dataReg2 = rr.DataService.RegisterData("Data", "Data2", 12345);
+
+        var ds = Assert.Single(rr.DataService.RegisteredDatasets);
+        Assert.NotNull(ds);
+        Assert.Equal("Data", ds.DatasetName);
+        Assert.Equal(4, ds.GetDataItems().Count);
     }
 }
