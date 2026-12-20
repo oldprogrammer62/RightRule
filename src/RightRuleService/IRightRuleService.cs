@@ -7,5 +7,7 @@ namespace RightRule.RightRuleService;
 internal interface IRightRuleService
 {
     DataCheckResult DataCheck(ParsedRule rule);
+    DataCheckResult DataCheck(string identifier);
+
     Task<SyntaxCheckResult> SyntaxCheckAsync(string Statement);
 }

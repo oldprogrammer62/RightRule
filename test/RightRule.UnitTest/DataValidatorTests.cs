@@ -213,4 +213,34 @@ public class DataValidatorTests
         Assert.Equal(RegistrationStatusEnum.ERROR, rule1reg.Status);
         Assert.Contains("NotFound", rule1reg.Message);
     }
+
+    [Fact]
+    public void Validate_Identifiers_True()
+    {
+        var rr = new RightRule.RightRule().CreateSession();
+
+        var drResult = rr.DataService.RegisterData("Location", "Town", "New York");
+        var drResult2 = rr.DataService.RegisterData("Location", "Population", 2000000);
+
+        var validationResult = rr.DataCheck("Location.Town");
+        Assert.True(validationResult.IsValid);
+
+        var validationResult2 = rr.DataCheck("Location.Population");
+        Assert.True(validationResult2.IsValid);
+    }
+
+    [Fact]
+    public void Validate_Identifiers_False()
+    {
+        var rr = new RightRule.RightRule().CreateSession();
+
+        var drResult = rr.DataService.RegisterData("Location", "Town", "New York");
+        var drResult2 = rr.DataService.RegisterData("Location", "Population", 2000000);
+
+        var validationResult = rr.DataCheck("Location.City");
+        Assert.False(validationResult.IsValid);
+
+        var validationResult2 = rr.DataCheck("Location.Number");
+        Assert.False(validationResult2.IsValid);
+    }
 }

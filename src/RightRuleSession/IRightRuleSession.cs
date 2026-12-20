@@ -24,4 +24,5 @@ public interface IRightRuleSession : IDisposable, IAsyncDisposable
     Task<SyntaxCheckResult> SyntaxCheckAsync(string Statement);
 
     DataCheckResult DataCheck(ParsedRule rule);
+    DataCheckResult DataCheck(string identifier);
 }

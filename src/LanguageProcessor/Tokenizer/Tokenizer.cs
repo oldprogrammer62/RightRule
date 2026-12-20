@@ -148,7 +148,7 @@ internal sealed class Tokenizer : ITokenizer
                 if (!_dataCheck)
                     return new Token(TokenTypeEnum.VARIABLE, value, start);
 
-                if (IsValidData(value))
+                if (IsValidDataItem(value))
                 {
                     return new Token(TokenTypeEnum.VARIABLE, value, start);
                 }
@@ -159,7 +159,7 @@ internal sealed class Tokenizer : ITokenizer
                 if (!_dataCheck)
                     return new Token(TokenTypeEnum.IDENTIFIER, value, start);
 
-                if (IsValidData(value))
+                if (IsValidDataItem(value))
                 {
                     return new Token(TokenTypeEnum.IDENTIFIER, value, start);
                 }
@@ -309,9 +309,10 @@ internal sealed class Tokenizer : ITokenizer
         return _operatorNames.Contains(OpName, StringComparer.Ordinal);
     }
 
-    private bool IsValidData(string DatasetName)
+    private bool IsValidDataItem(string DataItemName)
     {
-        return _dataValidator.IsDataValid(_dataService, DatasetName);
+        var result = _dataValidator.IsDataItemValid(_dataService, DataItemName);
+        return result?.IsValid ?? false;
     }
 
     private void SkipWhitespace()
