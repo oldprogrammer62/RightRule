@@ -409,4 +409,48 @@ public class DecisionDataTests
         Assert.NotNull(validationResult);
         Assert.False(validationResult.IsValid);
     }
+
+    [Fact]
+    public void DecisionData_IdentifiersMayEndWithNonAlphabeticTerminators()
+    {
+        var rr = new RightRule.RightRule().CreateSession();
+        rr.DataService.RegisterData("Location", "Town", "New York");
+        rr.DataService.RegisterData("a", "a", "value");
+
+        var rule = rr.RuleService.BuildRule()
+            .Number(1)
+            .Name("Name1")
+            .Context("Context")
+            .Statement("1=1")
+            .Decision("SAME")
+            .DecisionData("$Location.Town% and $a!")
+            .Build()
+            .Register(rr.RuleService);
+
+        Assert.NotNull(rule?.RegisteredRule);
+        var validationResult = rr.DataCheck(rule!.RegisteredRule!);
+        Assert.True(validationResult.IsValid);
+    }
+
+    [Fact]
+    public void DecisionData_JsonTerminators()
+    {
+        var rr = new RightRule.RightRule().CreateSession();
+        rr.DataService.RegisterData("Location", "Town", "New York");
+        rr.DataService.RegisterData("a", "a", "value");
+
+        var rule = rr.RuleService.BuildRule()
+            .Number(1)
+            .Name("Name1")
+            .Context("Context")
+            .Statement("1=1")
+            .Decision("SAME")
+            .DecisionData("{$a and $Location.Town}")
+            .Build()
+            .Register(rr.RuleService);
+
+        Assert.NotNull(rule?.RegisteredRule);
+        var validationResult = rr.DataCheck(rule!.RegisteredRule!);
+        Assert.True(validationResult.IsValid);
+    }
 }

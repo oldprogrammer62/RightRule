@@ -161,7 +161,8 @@ internal sealed partial class DataValidatorService : IDataValidatorService
             return [];
         }
 
-        return Regex.Matches(input, @"\$[^\s]+(?=\s|$)")
+        const string pattern = @"\$[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)?(?=\s|[^a-zA-Z]|$)";
+        return Regex.Matches(input, pattern)
             .Select(match => match.Value)
             .ToList();
     }
