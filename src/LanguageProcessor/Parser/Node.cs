@@ -14,6 +14,12 @@ internal sealed class Operand
     }
 }
 
+internal sealed class UnaryConditionNode : Node
+{
+    public string Operator { get; set; } = "";
+    public Operand Right { get; set; } = new Operand(OperandKindEnum.STRING, "");
+}
+
 internal sealed class ConditionNode : Node
 {
     // Left-hand operand (can be identifier, string literal, number, boolean)

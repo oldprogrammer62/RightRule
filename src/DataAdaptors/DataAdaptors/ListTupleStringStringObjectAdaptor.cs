@@ -8,7 +8,7 @@ internal sealed class ListTupleStringObjectDataAdaptor : DataAdaptorBase<List<(s
 
     public ListTupleStringObjectDataAdaptor()
     {
-        AdaptorName = "List<(string(object)> DataAdaptor";
+        AdaptorName = "List<(string,object)> DataAdaptor";
     }
 
     public override AdaptorDataStructure Process(string DatasetName, List<(string Name, object Value)> Data)

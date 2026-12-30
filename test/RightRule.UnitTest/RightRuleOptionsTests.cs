@@ -17,6 +17,7 @@ public class RightRuleOptionsTests
     {
         var rr = new RightRule.RightRule().CreateSession();
         Assert.NotNull(rr);
+        Assert.NotNull(rr.OperatorService);
 
         var optionsFound = rr.RightRuleOptions;
 
@@ -29,7 +30,7 @@ public class RightRuleOptionsTests
 
         // This confirms the Operators were loaded
         // Assumes the path to the Operator Library was valid
-        Assert.Equal(10, rr.OperatorService.Operators.Count);
+        Assert.Equal(11, rr.OperatorService.Operators.Count);
     }
 
     [Fact]
@@ -55,6 +56,7 @@ public class RightRuleOptionsTests
 
         var rr = new RightRule.RightRule(options).CreateSession();
         Assert.NotNull(rr);
+        Assert.NotNull(rr.OperatorService);
 
         var optionsFound = rr.RightRuleOptions;
 
@@ -67,7 +69,7 @@ public class RightRuleOptionsTests
 
         // This confirms the Operators were loaded
         // Assumes the path to the Operator Library was valid
-        Assert.Equal(10, rr.OperatorService.Operators.Count);
+        Assert.Equal(11, rr.OperatorService.Operators.Count);
     }
 
     [Fact]
@@ -93,6 +95,7 @@ public class RightRuleOptionsTests
 
         var rr = new RightRule.RightRule(options).CreateSession();
         Assert.NotNull(rr);
+        Assert.NotNull(rr.OperatorService);
 
         var optionsFound = rr.RightRuleOptions;
 
@@ -105,7 +108,7 @@ public class RightRuleOptionsTests
 
         // This confirms the Operators were loaded
         // Assumes the path to the Operator Library was valid
-        Assert.Equal(10, rr.OperatorService.Operators.Count);
+        Assert.Equal(11, rr.OperatorService.Operators.Count);
     }
 
     [Fact]
@@ -128,6 +131,8 @@ public class RightRuleOptionsTests
         };
 
         var rr = new RightRule.RightRule(options).CreateSession();
+        Assert.NotNull(rr);
+        Assert.NotNull(rr.OperatorService);
 
         Assert.NotNull(options);
         Assert.False(options.DataCheck);
@@ -170,6 +175,8 @@ public class RightRuleOptionsTests
         };
 
         var rr = new RightRule.RightRule(options).CreateSession();
+        Assert.NotNull(rr);
+        Assert.NotNull(rr.OperatorService);
 
         Assert.NotNull(options);
         Assert.False(options.DataCheck);
@@ -191,7 +198,7 @@ public class RightRuleOptionsTests
 
         // This confirms the Operators were loaded
         // Via the default path to the Operator Library
-        Assert.Equal(10, rr.OperatorService.Operators.Count);
+        Assert.Equal(11, rr.OperatorService.Operators.Count);
     }
 
     [Fact]
@@ -214,6 +221,8 @@ public class RightRuleOptionsTests
         };
 
         var rr = new RightRule.RightRule(options).CreateSession();
+        Assert.NotNull(rr);
+        Assert.NotNull(rr.OperatorService);
 
         Assert.NotNull(options);
         Assert.False(options.DataCheck);
@@ -233,7 +242,7 @@ public class RightRuleOptionsTests
 
         // This confirms the Operators were loaded
         // Assumes the path to the Operator Library was valid
-        Assert.Equal(10, rr.OperatorService.Operators.Count);
+        Assert.Equal(11, rr.OperatorService.Operators.Count);
     }
 
     [Fact]
@@ -256,6 +265,8 @@ public class RightRuleOptionsTests
         };
 
         var rr = new RightRule.RightRule(options).CreateSession();
+        Assert.NotNull(rr);
+        Assert.NotNull(rr.OperatorService);
 
         Assert.NotNull(options);
         Assert.False(options.DataCheck);
@@ -298,6 +309,8 @@ public class RightRuleOptionsTests
         };
 
         var rr = new RightRule.RightRule(options).CreateSession();
+        Assert.NotNull(rr);
+        Assert.NotNull(rr.OperatorService);
 
         Assert.NotNull(options);
         Assert.False(options.DataCheck);
@@ -317,7 +330,7 @@ public class RightRuleOptionsTests
 
         // This confirms the Operators were loaded
         // Assumes the path to the Operator Library was valid
-        Assert.Equal(3, rr.OperatorService.Operators.Count);
+        Assert.Equal(4, rr.OperatorService.Operators.Count);
     }
 
     [Fact]
@@ -340,6 +353,8 @@ public class RightRuleOptionsTests
         };
 
         var rr = new RightRule.RightRule(options).CreateSession();
+        Assert.NotNull(rr);
+        Assert.NotNull(rr.OperatorService);
 
         Assert.NotNull(options);
         Assert.False(options.DataCheck);

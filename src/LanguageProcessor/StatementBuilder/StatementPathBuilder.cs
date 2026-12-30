@@ -62,6 +62,7 @@ internal static class StatementPathBuilder
             {
                 BinaryNode b => $"Binary: {b.LogicOp}",
                 NotNode _ => "NOT",
+                UnaryConditionNode u => $"Unary: {u.Operator} {FormatOperand(u.Right)}",
                 ConditionNode c => $"Condition: {FormatOperand(c.Left)} {c.Operator} {FormatOperand(c.Right)}",
                 _ => $"Unknown node: {Node.GetType().Name}"
             };

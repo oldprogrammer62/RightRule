@@ -83,6 +83,7 @@ internal sealed class Evaluator : IEvaluator
         var result = Node switch
         {
             ConditionNode c => await EvaluateConditionAsync(c, OptionalData).ConfigureAwait(false),
+            UnaryConditionNode u => await EvaluateUnaryConditionAsync(u, OptionalData).ConfigureAwait(false),
             BinaryNode b => await EvaluateBinaryConditionAsync(b, OptionalData).ConfigureAwait(false),
             NotNode n => (await EvaluateNodeAsync(n.Inner, OptionalData).ConfigureAwait(false)).Invert(),
             _ => OperatorResult.FailureResult("XXX", $"Unknown Node Type: {Node}")
@@ -114,6 +115,32 @@ internal sealed class Evaluator : IEvaluator
         return OperatorResult.SuccessResult(op, rightResult.Result);
     }
 
+    private async Task<OperatorResult> EvaluateUnaryConditionAsync(UnaryConditionNode Node, object? OptionalData)
+    {
+        string op = Node.Operator ?? string.Empty;
+
+        try
+        {
+            var right = EvaluatorHelper.ResolveOperandValue(Node.Right, _dataService);
+            var operation = FindOperator(op);
+            if (operation is null)
+            {
+                string message = $"Unknown operator: {op}";
+                if (_logger.IsEnabled(LogLevel.Error))
+                    _logger.LogError(message);
+                return OperatorResult.FailureResult(op, message);
+            }
+
+            return await operation.ProcessUnaryAsync(right!, OptionalData).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            if (_logger.IsEnabled(LogLevel.Error))
+                _logger.LogError(ex, "Error occurred while evaluating unary condition");
+            return OperatorResult.FailureResult(op, ex.Message);
+        }
+    }
+
     private async Task<OperatorResult> EvaluateConditionAsync(ConditionNode Node, object? OptionalData)
     {
         string op = Node.Operator ?? string.Empty;
@@ -136,10 +163,13 @@ internal sealed class Evaluator : IEvaluator
         }
     }
 
+    private Operator? FindOperator(string LogicOperator) =>
+        _operatorService.OperatorAliases.FirstOrDefault(x => x.Key == LogicOperator).Value;
+
     private async Task<OperatorResult> ProcessOperator(string LogicOperator, object Left, object Right, object? OptionalData)
     {
-        var op = _operatorService.OperatorAliases.FirstOrDefault(x => x.Key == LogicOperator).Value;
-        if (op == default)
+        var op = FindOperator(LogicOperator);
+        if (op is null)
         {
             string message = $"Unknown operator: {LogicOperator}";
             if (_logger.IsEnabled(LogLevel.Error))

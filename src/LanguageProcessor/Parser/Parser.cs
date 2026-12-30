@@ -110,6 +110,15 @@ internal sealed class Parser : IParser
         if (_current is null)
             throw new Exception($"No current token");
 
+        if (_current.Type == TokenTypeEnum.UNARY_OPERATOR)
+        {
+            string unaryOperator = _current.Value;
+            Eat(TokenTypeEnum.UNARY_OPERATOR);
+            Operand unaryRight = ParseOperand("right-hand value");
+            Eat(_current!.Type);
+            return new UnaryConditionNode { Operator = unaryOperator, Right = unaryRight };
+        }
+
         // Left operand: allow Identifier or literal (String/Number/Boolean)
         Operand left = _current.Type switch
         {
@@ -128,7 +137,23 @@ internal sealed class Parser : IParser
         string op = _current.Value; // keep original casing; resolve case-insensitively
         Eat(TokenTypeEnum.OPERATOR);
 
-        Operand rhs = _current.Type switch
+        Operand rhs = ParseOperand("right-hand value");
+        Eat(_current!.Type);
+
+        return new ConditionNode
+        {
+            Left = left,
+            Operator = op,
+            Right = rhs
+        };
+    }
+
+    private Operand ParseOperand(string expectedOperand)
+    {
+        if (_current is null)
+            throw new Exception($"Expected {expectedOperand} at end of statement");
+
+        return _current.Type switch
         {
             TokenTypeEnum.VARIABLE => new Operand(OperandKindEnum.VARIABLE, _current.Value),
             TokenTypeEnum.IDENTIFIER => new Operand(OperandKindEnum.IDENTIFIER, _current.Value),
@@ -136,15 +161,7 @@ internal sealed class Parser : IParser
             TokenTypeEnum.NUMBER => new Operand(OperandKindEnum.NUMBER, _current.Value),
             TokenTypeEnum.BOOLEAN => new Operand(OperandKindEnum.BOOLEAN, _current.Value),
             TokenTypeEnum.ARRAY => new Operand(OperandKindEnum.ARRAY, _current.Value),
-            _ => throw new Exception($"Expected right-hand value at pos {_current.Position}")
-        };
-        Eat(_current.Type);
-
-        return new ConditionNode
-        {
-            Left = left,
-            Operator = op,
-            Right = rhs
+            _ => throw new Exception($"Expected {expectedOperand} at pos {_current.Position}")
         };
     }
 }

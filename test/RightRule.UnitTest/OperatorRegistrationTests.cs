@@ -81,22 +81,23 @@ public class OperatorRegistrationTests
     {
         var rr = new RightRule.RightRule().CreateSession();
         Assert.NotNull(rr);
+        Assert.NotNull(rr.OperatorService);
         Assert.NotNull(rr.OperatorService.Operators);
         Assert.NotNull(rr.OperatorService.OperatorAliases);
-        Assert.Equal(10, rr.OperatorService.Operators.Count);
-        Assert.Equal(22, rr.OperatorService.OperatorAliases.Count);
+        Assert.Equal(11, rr.OperatorService.Operators.Count);
+        Assert.Equal(23, rr.OperatorService.OperatorAliases.Count);
 
         var op = new IsBiggerThan();
         Assert.NotNull(op);
 
         OperatorRegistrationResult? isRegistered = rr.OperatorService.RegisterOperator(op);
         Assert.Equal(RegistrationStatusEnum.SUCCESS, isRegistered.Status);
-        Assert.Equal(11, rr.OperatorService.Operators.Count);
-        Assert.Equal(23, rr.OperatorService.OperatorAliases.Count);
+        Assert.Equal(12, rr.OperatorService.Operators.Count);
+        Assert.Equal(24, rr.OperatorService.OperatorAliases.Count);
 
         var ops = rr.OperatorService.Operators;
         Assert.NotNull(ops);
-        Assert.Equal(11, ops.Count);
+        Assert.Equal(12, ops.Count);
     }
 
     [Fact]

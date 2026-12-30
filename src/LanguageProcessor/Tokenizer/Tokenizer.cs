@@ -82,7 +82,7 @@ internal sealed class Tokenizer : ITokenizer
 
             // A complete registered operator alias takes precedence over keyword prefixes.
             if (IsLogicOperator(value))
-                return new Token(TokenTypeEnum.OPERATOR, value, start);
+                return CreateOperatorToken(value, start);
 
             if (value.StartsWith("not", StringComparison.Ordinal) &&
                 value.Length > 3 &&
@@ -140,7 +140,7 @@ internal sealed class Tokenizer : ITokenizer
 
             // External operator names
             if (IsLogicOperator(value))
-                return new Token(TokenTypeEnum.OPERATOR, value, start);
+                return CreateOperatorToken(value, start);
 
             // Variable (No dot notation)
             if (!foundDot)
@@ -251,7 +251,7 @@ internal sealed class Tokenizer : ITokenizer
 
             // External operator names
             if (IsLogicOperator(value))
-                return new Token(TokenTypeEnum.OPERATOR, value, start);
+                return CreateOperatorToken(value, start);
 
             throw new FormatException($"Unexpected '{sb}' at position {_pos}.");
         }
@@ -297,6 +297,14 @@ internal sealed class Tokenizer : ITokenizer
             _pos++;
         }
         throw new FormatException($"Unterminated array literal at position {start}.");
+    }
+
+    private Token CreateOperatorToken(string OpName, int Position)
+    {
+        var tokenType = _operatorService.OperatorAliases[OpName].IsUnary
+            ? TokenTypeEnum.UNARY_OPERATOR
+            : TokenTypeEnum.OPERATOR;
+        return new Token(tokenType, OpName, Position);
     }
 
     private bool IsLogicOperator(string OpName)

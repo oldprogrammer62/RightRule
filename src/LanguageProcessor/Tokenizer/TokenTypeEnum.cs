@@ -9,10 +9,11 @@ public enum TokenTypeEnum
     BOOLEAN,      // true, false
     VARIABLE,     // Variable name
     OPERATOR,     // equals, contains, notequals (from registered Operators)
+    UNARY_OPERATOR, // Unary registered operator
     AND,          // AND
     OR,           // OR
     NOT,          // NOT
     LPAREN,       // (
     RPAREN,       // )
-    END           // End of Statement
+    END          // End of Statement
 }

@@ -13,7 +13,7 @@ public class OperatorLoadOptionsTests_Manual
 
         var operators = rr.OperatorService.Operators;
         Assert.NotNull(operators);
-        Assert.Equal(10, operators.Count);
+        Assert.Equal(11, operators.Count);
 
         var defaultOperators = operators.Where(op => op.IsCustom == false).ToList();
         Assert.NotNull(defaultOperators);
@@ -21,7 +21,7 @@ public class OperatorLoadOptionsTests_Manual
 
         var customOperators = operators.Where(op => op.IsCustom == true).ToList();
         Assert.NotNull(customOperators);
-        Assert.Equal(3, customOperators.Count);
+        Assert.Equal(4, customOperators.Count);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public class OperatorLoadOptionsTests_Manual
 
         var operators = rr.OperatorService.Operators;
         Assert.NotNull(operators);
-        Assert.Equal(10, operators.Count);
+        Assert.Equal(11, operators.Count);
 
         var defaultOperators = operators.Where(op => op.IsCustom == false).ToList();
         Assert.NotNull(defaultOperators);
@@ -47,7 +47,7 @@ public class OperatorLoadOptionsTests_Manual
 
         var customOperators = operators.Where(op => op.IsCustom == true).ToList();
         Assert.NotNull(customOperators);
-        Assert.Equal(3, customOperators.Count);
+        Assert.Equal(4, customOperators.Count);
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public class OperatorLoadOptionsTests_Manual
 
         var operators = rr.OperatorService.Operators;
         Assert.NotNull(operators);
-        Assert.Equal(3, operators.Count);
+        Assert.Equal(4, operators.Count);
 
         var defaultOperators = operators.Where(op => op.IsCustom == false).ToList();
         Assert.NotNull(defaultOperators);
@@ -69,7 +69,7 @@ public class OperatorLoadOptionsTests_Manual
 
         var customOperators = operators.Where(op => op.IsCustom == true).ToList();
         Assert.NotNull(customOperators);
-        Assert.Equal(3, customOperators.Count);
+        Assert.Equal(4, customOperators.Count);
     }
 
     [Fact]

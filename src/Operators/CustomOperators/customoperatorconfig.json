@@ -2,15 +2,19 @@
   "operators": [
     {
       "name": "Exists",
-      "path": "Operator.exists.dll",
+      "path": "Operator.exists.dll"
     },
     {
       "name": "DayOfWeek",
-      "path": "Operator.dayofweek.dll",
+      "path": "Operator.dayofweek.dll"
     },
     {
       "name": "StrEquals",
-      "path": "Operator.strequals.dll",
+      "path": "Operator.strequals.dll"
+    },
+    {
+      "name": "Eval_Person",
+      "path": "Operator.eval_person.dll"
     }
   ]
 }

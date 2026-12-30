@@ -13,6 +13,7 @@ using RightRule.Models;
 using RightRule.OperatorServices;
 using RightRule.OperatorServices.OperatorLoader.CustomOperators;
 using RightRule.OperatorServices.OperatorLoader.DefaultOperators;
+using RightRule.System.Common.Operator.Models;
 using System.Reflection;
 
 namespace RightRuleTests;
@@ -137,12 +138,24 @@ public sealed class TokenizerTests
     public void NextToken_RecognizesRegisteredOperatorAliases()
     {
         var operatorService = CreateOperatorService();
-        operatorService.OperatorAliases["equals"] = null!;
+        operatorService.OperatorAliases["equals"] = new StubOperator(isUnary: false);
 
         var token = CreateTokenizer("equals", operatorService: operatorService).NextToken();
 
         Assert.Equal(TokenTypeEnum.OPERATOR, token.Type);
         Assert.Equal("equals", token.Value);
+    }
+
+    [Fact]
+    public void NextToken_RecognizesUnaryOperatorAliases()
+    {
+        var operatorService = CreateOperatorService();
+        operatorService.OperatorAliases["eval_person"] = new StubOperator(isUnary: true);
+
+        var token = CreateTokenizer("eval_person", operatorService: operatorService).NextToken();
+
+        Assert.Equal(TokenTypeEnum.UNARY_OPERATOR, token.Type);
+        Assert.Equal("eval_person", token.Value);
     }
 
     [Fact]
@@ -264,6 +277,12 @@ public sealed class TokenizerTests
             LoadDefaultOperators = false,
             LoadCustomOperators = false
         });
+    }
+
+    private sealed class StubOperator(bool isUnary) : Operator
+    {
+        public override List<string> Aliases => ["stub"];
+        public override bool IsUnary => isUnary;
     }
 
     private class ForwardingDataServiceProxy : DispatchProxy

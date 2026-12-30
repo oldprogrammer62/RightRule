@@ -22,6 +22,19 @@ public class ParserTests
     }
 
     [Fact]
+    public void Parse_UnaryOperatorTakesOnlyRightOperand()
+    {
+        var result = Parse(
+            Token(TokenTypeEnum.UNARY_OPERATOR, "eval_person"),
+            Token(TokenTypeEnum.IDENTIFIER, "Person"));
+
+        var unary = Assert.IsType<UnaryConditionNode>(result);
+        Assert.Equal("eval_person", unary.Operator);
+        Assert.Equal(OperandKindEnum.IDENTIFIER, unary.Right.Kind);
+        Assert.Equal("Person", unary.Right.Raw);
+    }
+
+    [Fact]
     public void Parse_AndBindsMoreTightlyThanOr()
     {
         var result = Parse(
@@ -112,6 +125,15 @@ public class ParserTests
             Assert.Equal(operandKind, condition.Left.Kind);
             Assert.Equal(operandKind, condition.Right.Kind);
         }
+    }
+
+    [Fact]
+    public void Parse_RejectsMissingUnaryOperand()
+    {
+        var exception = Assert.Throws<Exception>(() =>
+            Parse(Token(TokenTypeEnum.UNARY_OPERATOR, "eval_person")));
+
+        Assert.Contains("Expected right-hand value", exception.Message);
     }
 
     [Fact]

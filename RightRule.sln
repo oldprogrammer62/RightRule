@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Operator.strequals", "Opera
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RightRuleLogger", "RightRuleLogger\RightRuleLogger.csproj", "{AF3EA01C-7875-4F35-B789-9611390D46D7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Operator.eval_person", "Operator.eval_person\Operator.eval_person.csproj", "{2C651A84-BB79-446F-8661-144B7BEA054D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -62,6 +64,10 @@ Global
 		{AF3EA01C-7875-4F35-B789-9611390D46D7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AF3EA01C-7875-4F35-B789-9611390D46D7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AF3EA01C-7875-4F35-B789-9611390D46D7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2C651A84-BB79-446F-8661-144B7BEA054D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2C651A84-BB79-446F-8661-144B7BEA054D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2C651A84-BB79-446F-8661-144B7BEA054D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2C651A84-BB79-446F-8661-144B7BEA054D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

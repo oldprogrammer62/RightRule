@@ -32,6 +32,7 @@ internal sealed class StatementBuilder : IStatementBuilder
         return Node switch
         {
             ConditionNode c => RenderCondition(c),
+            UnaryConditionNode u => $"{u.Operator} {RenderOperand(u.Right)}",
             BinaryNode b => $"({RenderNode(b.Left)} {b.LogicOp.ToUpperInvariant()} {RenderNode(b.Right)})",
             NotNode n => $"(NOT {RenderNode(n.Inner)})",
             _ => string.Empty

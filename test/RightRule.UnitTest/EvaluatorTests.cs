@@ -49,6 +49,29 @@ public class EvaluatorTests
     }
 
     [Fact]
+    public async Task EvaluateAsync_UnaryConditionPassesOnlyRightOperandAndOptionalData()
+    {
+        var optionalData = new { IncludeInactive = true };
+        var (evaluator, operation, _) = CreateEvaluator(
+            (_, _, _) => OperatorResult.FailureResult("check", "Binary path must not run."),
+            unaryProcess: (right, _) => OperatorResult.SuccessResult("check", Equals(right, "person")));
+        var rule = CreateRule(new UnaryConditionNode
+        {
+            Operator = "check",
+            Right = new Operand(OperandKindEnum.STRING, "person")
+        }, optionalData);
+
+        var result = await evaluator.EvaluateAsync(rule);
+
+        Assert.True(result.Success);
+        Assert.True(result.Result);
+        Assert.Null(operation.LastLeft);
+        Assert.Equal("person", operation.LastRight);
+        Assert.Same(optionalData, operation.LastOptionalData);
+        Assert.Equal(1, operation.CallCount);
+    }
+
+    [Fact]
     public async Task EvaluateAsync_UnknownOperatorReturnsFailure()
     {
         var (evaluator, _, statementBuilder) = CreateEvaluator(
@@ -150,7 +173,8 @@ public class EvaluatorTests
         CreateEvaluator(
             Func<object, object, object?, OperatorResult> process,
             bool diagnostics = false,
-            IStatementBuilder? statementBuilder = null)
+            IStatementBuilder? statementBuilder = null,
+            Func<object, object?, OperatorResult>? unaryProcess = null)
     {
         IDataService? dataService = null;
         var proxy = System.Reflection.DispatchProxy.Create<
@@ -181,7 +205,7 @@ public class EvaluatorTests
             LoadDefaultOperators = false,
             LoadCustomOperators = false
         });
-        var operation = new DelegateOperator(process);
+        var operation = new DelegateOperator(process, unaryProcess);
         operatorService.RegisterOperator(operation);
 
         var recordingBuilder = statementBuilder as RecordingStatementBuilder
@@ -221,9 +245,11 @@ public class EvaluatorTests
         };
 
     private sealed class DelegateOperator(
-        Func<object, object, object?, OperatorResult> process) : Operator
+        Func<object, object, object?, OperatorResult> process,
+        Func<object, object?, OperatorResult>? unaryProcess) : Operator
     {
         public override List<string> Aliases => ["check"];
+        public override bool IsUnary => unaryProcess is not null;
 
         public int CallCount { get; private set; }
         public object? LastLeft { get; private set; }
@@ -240,6 +266,16 @@ public class EvaluatorTests
             LastRight = Right;
             LastOptionalData = OptionalData;
             return Task.FromResult(process(Left, Right, OptionalData));
+        }
+
+        protected override Task<OperatorResult> ExecuteUnaryAsync(
+            object Right,
+            object? OptionalData)
+        {
+            CallCount++;
+            LastRight = Right;
+            LastOptionalData = OptionalData;
+            return Task.FromResult(unaryProcess!(Right, OptionalData));
         }
     }
 
