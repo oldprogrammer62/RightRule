@@ -9,6 +9,7 @@
 <primary>         ::= "(" <expr> ")" | <condition>
 
 <condition>       ::= <left_operand> <operator> <right_operand>
+<unary_condition> ::= <operator> <right_operand>
 
 <operator>        ::= <text_operator> | <symbol_operator>
 
