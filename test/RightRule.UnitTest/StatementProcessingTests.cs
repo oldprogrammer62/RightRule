@@ -4,7 +4,6 @@ using RightRule.DataAdaptors;
 using RightRule.DataAdaptors.DataAdaptorLibrary;
 using RightRule.DataServices;
 using RightRule.DataServices.DataLoader;
-using RightRule.DataServices.DataRegistration;
 using RightRule.DataServices.DataSerializer;
 using RightRule.DataServices.DataValidator;
 using RightRule.Factories.DataLoaderFactory;
@@ -14,7 +13,8 @@ using RightRule.Models;
 using RightRule.OperatorServices;
 using RightRule.OperatorServices.OperatorLoader.CustomOperators;
 using RightRule.OperatorServices.OperatorLoader.DefaultOperators;
-using Xunit.Sdk;
+using RightRule_Developer;
+using System.Text.Json;
 
 namespace RightRuleTests;
 
@@ -23,7 +23,9 @@ public class StatementProcessingTests
     [Fact]
     public void ProcessUnaryStatement()
     {
-        var rr = new RightRule.RightRule(new RightRuleOptions() { DataCheck = true }).CreateSession();
+        RightRuleOptions options = new RightRuleOptions() { DataCheck = true, Diagnostics = true };
+
+        var rr = new RightRule.RightRule(options).CreateSession();
         Assert.NotNull(rr);
 
         IPersonX person = new PersonX
@@ -53,6 +55,61 @@ public class StatementProcessingTests
         var result = rr.RuleService.ApplyRule("Context");
         Assert.NotNull(result);
         Assert.Equal("GOOD", result.Decision);
+    }
+
+    [Fact]
+    public void ProcessUnaryStatement_PersonJSON()
+    {
+        const string personJson = """
+            {
+              "$type": "Person",
+              "FirstName": "Bob",
+              "LastName": "The Builder",
+              "Email": "bob@builders.com",
+              "Age": 20
+            }
+            """;
+
+        using var json = JsonDocument.Parse(personJson);
+        var personObject = JsonRuntimeObjectFactory.Create(json.RootElement);
+
+        var rr = new RightRule.RightRule(new RightRuleOptions() { DataCheck = true, Diagnostics = true }).CreateSession();
+        Assert.NotNull(rr);
+        Assert.NotNull(rr.DataService);
+
+        var registration = rr.DataService.RegisterData(
+            "Person",
+            "Person",
+            personObject);
+        Assert.NotNull(registration);
+        Assert.Equal(RegistrationStatusEnum.SUCCESS, registration.Status);
+
+        Console.WriteLine($"Data registration: {registration.Status}");
+        Console.WriteLine($"Created CLR type: {personObject.GetType().FullName}");
+        Console.WriteLine($"FirstName: {personObject.GetType().GetProperty("FirstName")?.GetValue(personObject)}");
+        Console.WriteLine($"Age: {personObject.GetType().GetProperty("Age")?.GetValue(personObject)}");
+
+        var rule = rr.RuleService.BuildRule()
+            .Number(1)
+            .Name("EvaluatePerson")
+            .Context("UnaryTest")
+            .Statement("eval_person Person")
+            .Decision("PersonIsAdult")
+            .Build();
+        Assert.NotNull(rule);
+
+        var ruleRegistration = rr.RuleService.RegisterRule(rule);
+        Assert.NotNull(ruleRegistration);
+        Assert.Equal(RegistrationStatusEnum.SUCCESS, ruleRegistration.Status);
+
+        Console.WriteLine($"Rule registration: {ruleRegistration.Status}");
+
+        var result = rr.RuleService.ApplyRule("UnaryTest");
+        Assert.NotNull(result);
+        Assert.Equal("PersonIsAdult", result.Decision);
+
+        Console.WriteLine(
+            $"Application: {result.Status}; rule={result.RuleName}; result={result.Result}; decision={result.Decision}");
     }
 
     [Fact]
