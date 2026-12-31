@@ -4,6 +4,23 @@ Operators compare the left and right operands of a rule condition. A statement s
 
 The standard service registration uses compact grammar for symbolic aliases. A registered symbol can touch either operand (`Customer.age>=18` or `Customer.status="active"`); text aliases still require spaces (`Customer.status equals "active"`). The compact tokenizer chooses the longest registered symbolic alias at each position outside quoted strings, then passes the separated statement to the regular tokenizer. This lets longer aliases such as `>=` take precedence over shorter prefixes when both are registered. It does not make unregistered symbols valid. Check the active alias map when documenting or composing statements.
 
+### Unary Operators
+
+A unary operator takes one operand, and that operand must resolve to an object with the properties the operator expects.  
+The registration of the data item required for a Unary Operator can be either:
+- An object referenced by a data item name  
+Or  
+- An object literal in JSON format.  
+
+The unary operator can then access the properties of that object at runtime.
+
+## JSON Data for Unary Operators
+```json
+{"FirstName":"Ada","LastName":"Lovelace","Email":"ada@example.com","Age":36}
+```
+
+Register it under a data item name such as `person`, then use that operand in a rule statement such as `eval_person person`. RightRule Developer creates a runtime CLR object with public properties for the JSON fields; nested JSON objects also become runtime objects, and arrays become arrays. The optional `$type` field supplies a readable runtime type name and is not exposed as an object property. For example, `"$type":"Person"` creates a type named `Person` with the other JSON fields as properties. This supports operators that inspect properties dynamically, as the shipped `eval_person` operator does. If an operator requires a particular compiled CLR class or interface, a runtime-generated shape with matching properties is not enough; that operator needs a dedicated typed adapter.
+
 ## Built-in operators
 
 RightRule ships with `Contains`, `DoesNotContain`, `Equals`, `GreaterThanOrEquals`, `In`, `LessThan`, and `NotEquals`. Use aliases reported by the current operator service as the supported statement spellings. Input types and comparison semantics depend on each operator; make sure registered values and literal values are compatible.
